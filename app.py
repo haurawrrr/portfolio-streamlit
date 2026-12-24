@@ -97,17 +97,20 @@ CSS = """
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Latar kertas cat air (tekstur butiran halus, brief: watercolor background) */
+/* Latar kertas cat air lembut seperti referensi */
 .stApp {
-    background-color: var(--paper);
-    background-image: url("__GRAIN__");
+    background:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 32%),
+        radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0) 28%),
+        linear-gradient(180deg, #F6F7F1 0%, #FAF8F2 55%, #F7F5EE 100%);
+    background-attachment: fixed;
 }
 header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stHeaderActionElements"] { display: none; }
 
 .block-container, [data-testid="stMainBlockContainer"] {
     max-width: 1280px;
-    padding: 1rem 1.5rem 0 1.5rem;
+    padding: 0 1.75rem 0 1.75rem;
 }
 
 /* Aksesibilitas dasar */
@@ -129,125 +132,236 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
 .rise { animation: rise 420ms var(--ease) backwards; }
 .fade { animation: fade 200ms ease-out backwards; }
 
-/* Bar atas dan navigasi */
+/* Bar atas dan navigasi bergaya StoryMap Quest */
 .st-key-topbar {
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 0.75rem;
-    margin-bottom: 0.5rem;
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid #EAE7DD;
+    box-shadow: 0 2px 14px rgba(33, 38, 53, 0.05);
+    padding: 0.7rem 1.25rem;
+    margin: 0 -1.75rem 1.5rem -1.75rem;
 }
-.brand { display: flex; flex-direction: column; gap: 0.1rem; }
-.brand-name { font-size: 1.15rem; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
-.brand-sub { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.brand { display: flex; align-items: center; gap: 0.65rem; }
+.brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #DCECC8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name { font-size: 1.15rem; font-weight: 700; color: var(--navy); letter-spacing: -0.015em; }
+.brand-sub { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 
 .st-key-nav div[role="radiogroup"] {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.25rem;
+    justify-content: center;
+    gap: 0.35rem;
 }
 .st-key-nav label[data-baseweb="radio"] {
     margin: 0;
-    padding: 0.55rem 0.95rem;
+    padding: 0.5rem 0.9rem;
     min-height: 44px;
     align-items: center;
-    border-radius: var(--r-sm);
+    border-radius: 999px;
     transition: background-color 200ms ease-out;
 }
 .st-key-nav label[data-baseweb="radio"] > div:first-child { display: none; }
-.st-key-nav label[data-baseweb="radio"]:hover { background: rgba(33, 38, 53, 0.06); }
+.st-key-nav label[data-baseweb="radio"]:hover { background: rgba(124, 179, 66, 0.10); }
 .st-key-nav label[data-baseweb="radio"]:has(input:checked) {
-    background: var(--surface);
-    box-shadow: inset 0 -2px 0 var(--navy);
+    background: rgba(124, 179, 66, 0.14);
 }
-.st-key-nav label[data-baseweb="radio"]:has(input:checked) p { font-weight: 600; color: var(--navy); }
+.st-key-nav label[data-baseweb="radio"]:has(input:checked) p { font-weight: 700; color: var(--navy); }
 .st-key-nav label[data-baseweb="radio"]:has(input:focus-visible) {
     outline: 2px solid var(--navy);
     outline-offset: 2px;
 }
-.st-key-nav label[data-baseweb="radio"] p { font-size: 0.95rem; font-weight: 500; color: var(--ink); }
+.st-key-nav label[data-baseweb="radio"] p { font-size: 0.94rem; font-weight: 500; color: #4A4E57; }
 
-/* Tombol */
+/* Tombol pill & gradient sesuai referensi */
 .stButton > button, .stDownloadButton > button, .stLinkButton > a {
-    min-height: 44px;
-    border-radius: var(--r-sm);
-    padding: 0.55rem 1.1rem;
+    min-height: 46px;
+    border-radius: 999px;
+    padding: 0.6rem 1.45rem;
     font-weight: 600;
-    transition: background-color 200ms ease-out, box-shadow 200ms ease-out, transform 200ms ease-out, border-color 200ms ease-out;
+    transition: background 200ms ease-out, box-shadow 200ms ease-out, transform 200ms ease-out, border-color 200ms ease-out;
 }
-.stButton > button p, .stDownloadButton > button p, .stLinkButton > a p { font-weight: 600; }
+.stButton > button p, .stDownloadButton > button p, .stLinkButton > a p { font-weight: 600; font-size: 0.95rem; }
 [data-testid="stBaseButton-primary"] {
-    background: var(--navy);
-    border: 1px solid var(--navy);
-    color: var(--paper);
+    background: linear-gradient(100deg, #7CB342 0%, #58B8A2 52%, #4FC3F7 100%);
+    border: none;
+    color: #FFFFFF;
+    box-shadow: 0 6px 18px rgba(79, 195, 247, 0.25);
 }
+[data-testid="stBaseButton-primary"] p { color: #FFFFFF !important; }
 [data-testid="stBaseButton-primary"]:hover {
-    background: var(--navy-dark);
-    border-color: var(--navy-dark);
-    color: var(--paper);
-    box-shadow: 0 6px 16px rgba(33, 38, 53, 0.18);
-    transform: translateY(-1px);
+    background: linear-gradient(100deg, #6EA336 0%, #48A791 52%, #3BB2E6 100%);
+    box-shadow: 0 10px 24px rgba(79, 195, 247, 0.34);
+    transform: translateY(-2px);
 }
-[data-testid="stBaseButton-primary"]:active { transform: translateY(1px); box-shadow: none; }
+[data-testid="stBaseButton-primary"]:active { transform: translateY(0); box-shadow: none; }
 [data-testid="stBaseButton-secondary"], [data-testid="stBaseLinkButton-secondary"] {
-    background: transparent;
-    border: 1.5px solid #8C8775;
-    color: var(--ink);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1.5px solid #4FC3F7;
+    color: #2185B5;
 }
+[data-testid="stBaseButton-secondary"] p, [data-testid="stBaseLinkButton-secondary"] p { color: #2185B5 !important; }
 [data-testid="stBaseButton-secondary"]:hover, [data-testid="stBaseLinkButton-secondary"]:hover {
-    background: rgba(33, 38, 53, 0.05);
-    border-color: var(--navy);
-    color: var(--navy);
+    background: rgba(79, 195, 247, 0.10);
+    border-color: #2DA7DE;
+    transform: translateY(-1px);
 }
 [data-testid="stBaseButton-secondary"]:active, [data-testid="stBaseLinkButton-secondary"]:active { transform: translateY(1px); }
 
-/* Hero */
+/* Tombol sekunder di navbar kanan: outline hijau rumput seperti referensi */
+.st-key-top_contact button[data-testid="stBaseButton-secondary"] {
+    border-color: #7CB342;
+    color: #4E7A20;
+    background: #FFFFFF;
+}
+.st-key-top_contact button[data-testid="stBaseButton-secondary"] p { color: #4E7A20 !important; }
+.st-key-top_contact button[data-testid="stBaseButton-secondary"]:hover {
+    background: rgba(124, 179, 66, 0.10);
+    border-color: #62962A;
+}
+
+/* Hero bergaya StoryMap Quest */
 .draft-note {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--ink);
-    background: rgba(244, 143, 177, 0.20);
-    border-radius: var(--r-sm);
-    padding: 0.4rem 0.85rem;
-    margin-bottom: 1.1rem;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #4E7A20;
+    background: rgba(124, 179, 66, 0.14);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    margin-bottom: 1.15rem;
 }
-.draft-note::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); flex-shrink: 0; }
+.draft-note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--grass); flex-shrink: 0; }
 h1.hero-name {
-    font-size: clamp(2.5rem, 5vw, 4rem) !important;
+    font-size: clamp(2.6rem, 4.9vw, 4.05rem) !important;
     font-weight: 700 !important;
-    letter-spacing: -0.02em;
-    line-height: 1.05 !important;
-    color: var(--ink);
-    margin: 0 0 0.9rem 0 !important;
+    letter-spacing: -0.025em;
+    line-height: 1.1 !important;
+    color: var(--navy);
+    margin: 0 0 1.25rem 0 !important;
     padding: 0 !important;
 }
-.hero-lead { font-size: 1.2rem; font-weight: 500; line-height: 1.5; max-width: 36ch; margin: 0 0 0.9rem 0; color: var(--ink); }
-.hero-meta { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); margin: 0 0 1rem 0; }
-.hero-bio { font-size: 1rem; line-height: 1.6; max-width: 60ch; margin: 0 0 1.4rem 0; color: var(--ink); }
+.hero-gradient {
+    background: linear-gradient(95deg, #7CB342 0%, #58B8A2 48%, #4FC3F7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.hero-bio {
+    font-size: 1.08rem;
+    line-height: 1.7;
+    max-width: 48ch;
+    margin: 0 0 1.75rem 0;
+    color: #4A4E57;
+}
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    border-top: 1px solid #E8E5DB;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+}
+.hero-stat { display: flex; flex-direction: column; gap: 0.15rem; }
+.hero-stat-num {
+    font-size: 1.95rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #6B9E35;
+}
+.hero-stat-label { font-size: 0.875rem; color: #646872; font-weight: 500; }
+
+/* Kolase 3 kartu pastel melayang di kanan hero (sesuai referensi) */
+.pastel-stage {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 560 / 430;
+    margin-left: auto;
+    animation: rise 420ms var(--ease) 100ms backwards;
+}
+.cloud-puff {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+    pointer-events: none;
+}
+.cloud-puff::before, .cloud-puff::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 50%;
+}
+.cloud-1 { top: -6%; right: 6%; width: 92px; height: 28px; }
+.cloud-1::before { width: 42px; height: 42px; left: 16px; top: -20px; }
+.cloud-1::after { width: 32px; height: 32px; right: 16px; top: -12px; }
+.cloud-2 { bottom: 18%; left: -12%; width: 76px; height: 22px; opacity: 0.7; }
+.cloud-2::before { width: 32px; height: 32px; left: 12px; top: -14px; }
+.cloud-2::after { width: 24px; height: 24px; right: 12px; top: -8px; }
+
+.pastel-tile {
+    position: absolute;
+    border-radius: 24px;
+    padding: 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    color: #FFFFFF;
+    box-shadow: 0 18px 36px rgba(33, 38, 53, 0.09);
+    transition: transform 240ms var(--ease), box-shadow 240ms var(--ease);
+}
+.pastel-tile:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 24px 44px rgba(33, 38, 53, 0.14);
+}
+.tile-top {
+    top: 4%;
+    left: 16%;
+    width: 39%;
+    height: 41%;
+    background: linear-gradient(135deg, #7CB342 0%, #58B8A2 55%, #4FC3F7 100%);
+}
+.tile-right {
+    top: 41%;
+    right: 2%;
+    width: 37%;
+    height: 41%;
+    background: linear-gradient(135deg, #F48FB1 0%, #F9B29B 55%, #FBE28E 100%);
+}
+.tile-left {
+    bottom: 6%;
+    left: 28%;
+    width: 35%;
+    height: 33%;
+    background: linear-gradient(135deg, #4FC3F7 0%, #6FA5E8 55%, #7F7CD6 100%);
+}
+.tile-title {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow: 0 1px 6px rgba(33, 38, 53, 0.16);
+}
+.tile-sub {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.90);
+    margin-top: 0.2rem;
+    text-shadow: 0 1px 6px rgba(33, 38, 53, 0.16);
+}
 
 .hero-visual svg, .vignette svg { display: block; width: 100%; height: auto; }
-.hero-visual { animation: rise 420ms var(--ease) 120ms backwards; }
-.map-label {
-    font-size: 15px;
-    font-weight: 700;
-    fill: var(--ink);
-    paint-order: stroke;
-    stroke: var(--paper);
-    stroke-width: 5px;
-    stroke-linejoin: round;
-}
-.map-count {
-    font-family: var(--mono);
-    font-size: 11px;
-    fill: var(--muted);
-    paint-order: stroke;
-    stroke: var(--paper);
-    stroke-width: 4px;
-    stroke-linejoin: round;
-}
-.map-hint { font-size: 0.875rem; font-weight: 500; color: var(--muted); margin: 0.25rem 0 0.4rem 0; }
+.map-hint { font-size: 0.875rem; font-weight: 500; color: var(--muted); margin: 0.5rem 0 0.45rem 0; }
 
 /* Judul halaman dan seksi */
 h1.page-title {
@@ -400,10 +514,12 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; mar
         flex: 1 1 100% !important;
         min-width: 100% !important;
     }
+    .st-key-topbar { margin: 0 -1rem 1rem -1rem; padding: 0.65rem 1rem; }
     .st-key-nav div[role="radiogroup"] { justify-content: flex-start; }
-    .st-key-nav label[data-baseweb="radio"] { padding: 0.5rem 0.75rem; }
+    .st-key-nav label[data-baseweb="radio"] { padding: 0.45rem 0.75rem; }
+    .pastel-stage { max-width: 100%; margin: 1rem auto 0 auto; }
+    .hero-stats { gap: 1.5rem; }
     [class*="st-key-proj_"] { padding: 1rem; }
-    .hero-lead { max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -688,22 +804,62 @@ def project_card(proj: dict, position: int, heading: str = "h2", show_details: b
                         st.caption("Lampiran belum ditautkan.")
 
 
+def brand_badge_svg() -> str:
+    return (
+        '<span class="brand-badge" aria-hidden="true">'
+        '<svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<path d="M14 25 C14 25 22 17.5 22 11.5 A8 8 0 1 0 6 11.5 C6 17.5 14 25 14 25 Z" fill="#7CB342"/>'
+        '<circle cx="11.2" cy="10.8" r="1.35" fill="#FFFFFF"/>'
+        '<circle cx="16.8" cy="10.8" r="1.35" fill="#FFFFFF"/>'
+        '<path d="M11.6 14 Q14 16.2 16.4 14" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>'
+        '</svg></span>'
+    )
+
+
+def pastel_collage_html(counts: dict[str, int]) -> str:
+    return f"""
+    <div class="pastel-stage" role="img" aria-label="Kolase kartu kategori portofolio: Analisis Spasial, Lomba, dan Research">
+        <div class="cloud-puff cloud-1" aria-hidden="true"></div>
+        <div class="cloud-puff cloud-2" aria-hidden="true"></div>
+        <div class="pastel-tile tile-top">
+            <div class="tile-title">Analisis Spasial</div>
+            <div class="tile-sub">{counts.get("Analisis Spasial", 0)} entri</div>
+        </div>
+        <div class="pastel-tile tile-right">
+            <div class="tile-title">Lomba</div>
+            <div class="tile-sub">{counts.get("Lomba", 0)} entri</div>
+        </div>
+        <div class="pastel-tile tile-left">
+            <div class="tile-title">Research</div>
+            <div class="tile-sub">{counts.get("Research", 0)} entri</div>
+        </div>
+    </div>
+    """
+
+
 # ---------------------------------------------------------------------------
-# Bar atas
+# Bar atas (Logo kiri | Navigasi tengah | 2 Tombol pill kanan)
 # ---------------------------------------------------------------------------
 with st.container(key="topbar"):
-    col_brand, col_nav = st.columns([1, 1.7], vertical_alignment="center")
+    col_brand, col_nav, col_actions = st.columns([1.15, 2.0, 1.35], vertical_alignment="center")
     with col_brand:
         html(
             f"""
             <div class="brand">
+            {brand_badge_svg()}
+            <div class="brand-text">
             <span class="brand-name">{escape(PROFILE['name'])}</span>
-            <span class="brand-sub">Portofolio spasial & riset</span>
+            </div>
             </div>
             """
         )
     with col_nav:
         st.radio("Menu utama", NAV_PAGES, key="nav", horizontal=True, label_visibility="collapsed")
+    with col_actions:
+        with st.container(horizontal=True, horizontal_alignment="right", gap="small"):
+            with st.container(key="top_contact"):
+                st.button("Kontak", key="top_btn_contact", on_click=go_to, args=("Kontak & CV",))
+            st.button("Lihat Karya", key="top_btn_karya", type="primary", on_click=go_to, args=("Jejak Karya", "Semua"))
 
 
 # ---------------------------------------------------------------------------
@@ -711,11 +867,15 @@ with st.container(key="topbar"):
 # ---------------------------------------------------------------------------
 def page_home() -> None:
     counts = category_counts()
-    col_text, col_map = st.columns([1, 1.1], gap="large", vertical_alignment="center")
+    total_projects = len(PROJECTS)
+    total_categories = len(CATEGORY_STYLE)
+    total_tools = sum(len(items) for items in SKILLS.values())
+
+    col_text, col_visual = st.columns([1.05, 1.0], gap="large", vertical_alignment="center")
 
     with col_text:
         draft = (
-            '<div class="draft-note">Draft: proyek di bawah masih contoh dan akan diganti karya asli.</div>'
+            '<div class="draft-note">Draft: karya masih contoh</div>'
             if IS_SAMPLE_DATA
             else ""
         )
@@ -723,9 +883,7 @@ def page_home() -> None:
             f"""
             <div class="rise">
             {draft}
-            <h1 class="hero-name">{escape(PROFILE['name'])}</h1>
-            <p class="hero-lead">Catatan perjalanan kuliah dalam bentuk peta: tugas, lomba, riset, dan analisis spasial.</p>
-            <p class="hero-meta">{escape(PROFILE['university'])} · {escape(PROFILE['location'])}</p>
+            <h1 class="hero-name">Peta karya yang<br><span class="hero-gradient">bercerita dan</span><br>bermakna</h1>
             <p class="hero-bio">{escape(PROFILE['bio'])}</p>
             </div>
             """
@@ -734,10 +892,29 @@ def page_home() -> None:
             st.button("Telusuri jejak karya", key="cta_karya", type="primary", on_click=go_to, args=("Jejak Karya",))
             st.button("Buka peta interaktif", key="cta_peta", on_click=go_to, args=("Peta Interaktif",))
 
-    with col_map:
-        html(narrative_map_svg(counts))
-        html('<p class="map-hint">Pilih tempat di peta untuk membuka karyanya:</p>')
-        with st.container(horizontal=True, gap="small", key="map_stops"):
+        html(
+            f"""
+            <div class="hero-stats rise">
+                <div class="hero-stat">
+                    <span class="hero-stat-num">{total_projects}</span>
+                    <span class="hero-stat-label">Entri Karya</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-num">{total_categories}</span>
+                    <span class="hero-stat-label">Kategori</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-num">{total_tools}</span>
+                    <span class="hero-stat-label">Tools & Skill</span>
+                </div>
+            </div>
+            """
+        )
+
+    with col_visual:
+        html(pastel_collage_html(counts))
+        html('<p class="map-hint" style="text-align:center;">Pintasan kategori karya:</p>')
+        with st.container(horizontal=True, horizontal_alignment="center", gap="small", key="map_stops"):
             for cat in TRAIL_ORDER:
                 st.button(
                     f"{cat} ({counts.get(cat, 0)})",
