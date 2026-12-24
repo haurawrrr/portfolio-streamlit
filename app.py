@@ -132,13 +132,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
 .rise { animation: rise 420ms var(--ease) backwards; }
 .fade { animation: fade 200ms ease-out backwards; }
 
-/* Bar atas dan navigasi bergaya StoryMap Quest */
+/* Bar atas mengambang ujung bulat (floating pill navbar) */
 .st-key-topbar {
-    background: rgba(255, 255, 255, 0.92);
-    border-bottom: 1px solid #EAE7DD;
-    box-shadow: 0 2px 14px rgba(33, 38, 53, 0.05);
-    padding: 0.7rem 1.25rem;
-    margin: 0 -1.75rem 1.5rem -1.75rem;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(230, 224, 210, 0.85);
+    border-radius: 999px;
+    box-shadow: 0 8px 28px rgba(33, 38, 53, 0.07);
+    padding: 0.55rem 0.75rem 0.55rem 1.35rem;
+    margin: 1.25rem 0 2.25rem 0;
 }
 .brand { display: flex; align-items: center; gap: 0.65rem; }
 .brand-badge {
@@ -514,7 +515,7 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; mar
         flex: 1 1 100% !important;
         min-width: 100% !important;
     }
-    .st-key-topbar { margin: 0 -1rem 1rem -1rem; padding: 0.65rem 1rem; }
+    .st-key-topbar { border-radius: 24px; margin: 0.75rem 0 1.25rem 0; padding: 0.75rem 1rem; }
     .st-key-nav div[role="radiogroup"] { justify-content: flex-start; }
     .st-key-nav label[data-baseweb="radio"] { padding: 0.45rem 0.75rem; }
     .pastel-stage { max-width: 100%; margin: 1rem auto 0 auto; }
@@ -838,10 +839,10 @@ def pastel_collage_html(counts: dict[str, int]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Bar atas (Logo kiri | Navigasi tengah | 2 Tombol pill kanan)
+# Bar atas (Floating pill navbar: Logo kiri | Navigasi tengah | 1 CTA pill kanan)
 # ---------------------------------------------------------------------------
 with st.container(key="topbar"):
-    col_brand, col_nav, col_actions = st.columns([1.15, 2.0, 1.35], vertical_alignment="center")
+    col_brand, col_nav, col_actions = st.columns([1.25, 2.2, 0.85], vertical_alignment="center")
     with col_brand:
         html(
             f"""
@@ -856,9 +857,7 @@ with st.container(key="topbar"):
     with col_nav:
         st.radio("Menu utama", NAV_PAGES, key="nav", horizontal=True, label_visibility="collapsed")
     with col_actions:
-        with st.container(horizontal=True, horizontal_alignment="right", gap="small"):
-            with st.container(key="top_contact"):
-                st.button("Kontak", key="top_btn_contact", on_click=go_to, args=("Kontak & CV",))
+        with st.container(horizontal=True, horizontal_alignment="right"):
             st.button("Lihat Karya", key="top_btn_karya", type="primary", on_click=go_to, args=("Jejak Karya", "Semua"))
 
 
