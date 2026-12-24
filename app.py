@@ -65,7 +65,7 @@ RISK_COLORS = {"Rendah": "#5BB98B", "Sedang": "#E5A94C", "Tinggi": "#E0636D"}
 
 
 @st.cache_data(show_spinner=False)
-def load_bg_data_uri() -> str:
+def load_bg_data_uri(mtime: float) -> str:
     bg_path = Path(__file__).parent / "assets" / "hero-bg.jpg"
     if not bg_path.exists():
         return ""
@@ -73,10 +73,12 @@ def load_bg_data_uri() -> str:
     return f"data:image/jpeg;base64,{encoded}"
 
 
-BG_URI = load_bg_data_uri()
+_BG_PATH = Path(__file__).parent / "assets" / "hero-bg.jpg"
+BG_URI = load_bg_data_uri(_BG_PATH.stat().st_mtime) if _BG_PATH.exists() else ""
 BG_LAYER = (
-    f"linear-gradient(90deg, rgba(5, 9, 17, 0.86) 0%, rgba(5, 9, 17, 0.64) 48%, rgba(5, 9, 17, 0.38) 100%), "
-    f"linear-gradient(180deg, rgba(5, 9, 17, 0.48) 0%, rgba(5, 9, 17, 0.72) 44%, rgba(5, 9, 17, 0.96) 76%, #050911 100%), "
+    f"linear-gradient(180deg, #050911 0%, rgba(5, 9, 17, 0.82) 10%, rgba(5, 9, 17, 0.34) 28%, "
+    f"rgba(5, 9, 17, 0.38) 58%, rgba(5, 9, 17, 0.86) 80%, #050911 96%), "
+    f"linear-gradient(90deg, rgba(5, 9, 17, 0.82) 0%, rgba(5, 9, 17, 0.56) 44%, rgba(5, 9, 17, 0.16) 100%), "
     f"url('{BG_URI}')"
     if BG_URI
     else "linear-gradient(180deg, #07101E 0%, #050911 100%)"
@@ -105,12 +107,13 @@ CSS = """
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Latar belakang foto udara pesisir + vignette gelap A-SPACE */
+/* Latar belakang foto udara jalan & perbukitan dengan gradasi halus atas & bawah */
 .stApp {
     background-color: var(--bg);
     background-image: __BG_LAYER__;
     background-size: cover;
-    background-position: center top;
+    background-position: center center;
+    background-repeat: no-repeat;
     background-attachment: fixed;
     color: var(--ink);
 }
