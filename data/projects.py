@@ -1,115 +1,137 @@
 """
-File ini berisi seluruh data profil dan proyek portofolio.
-Kamu cukup mengedit isi dictionary/list di file ini untuk mengubah konten web!
+Data profil dan proyek portofolio.
+Catatan: Isi saat ini adalah CONTOH DATA awal (draft).
+Silakan ganti dengan biodata, tautan asli, dan karya nyata kamu.
 """
 
+IS_SAMPLE_DATA = True
+
 PROFILE = {
-    "name": "Nama Lengkap Kamu",
-    "role": "Mahasiswa / Fresh Graduate • Spatial Analysis & Research Enthusiast",
-    "university": "Nama Universitas • Program Studi (2022 – Sekarang)",
-    "location": "Indonesia",
+    "name": "Haura Shafiyyah",
+    "role": "Spatial Analysis & Research Portfolio",
+    "university": "[Nama Universitas] · [Program Studi]",
+    "period": "[Tahun Masuk] - Sekarang",
+    "location": "[Kota, Indonesia]",
     "bio": (
-        "Mahasiswa yang memiliki ketertarikan mendalam pada analisis spasial (GIS), "
-        "riset berbasis data, dan pemecahan masalah kewilayahan/lingkungan. "
-        "Terbiasa mengolah data geospasial, menyusun publikasi ilmiah, serta "
-        "berkolaborasi dalam berbagai kompetisi akademik."
+        "[Ganti dengan bio singkat kamu, 2 sampai 3 kalimat: bidang utama yang "
+        "ditekuni, jenis proyek GIS atau riset yang pernah dikerjakan, dan "
+        "kesempatan kolaborasi yang sedang dicari.]"
     ),
-    "email": "emailkamu@example.com",
-    "linkedin": "https://linkedin.com/in/username",
-    "github": "https://github.com/username",
-    "instagram": "https://instagram.com/username",
+    "email": "",
+    "linkedin": "",
+    "github": "",
+    "instagram": "",
 }
 
 SKILLS = {
-    "GIS & Spatial": ["QGIS", "ArcGIS Pro", "Google Earth Engine", "Remote Sensing", "WebGIS"],
-    "Data & Programming": ["Python", "Streamlit", "GeoPandas", "Pandas", "R / Statistik"],
-    "Research & Design": ["Academic Writing", "Spatial Modeling", "Cartography", "Canva / Figma"],
+    "GIS & Penginderaan Jauh": [
+        "QGIS",
+        "ArcGIS Pro",
+        "Google Earth Engine",
+        "WebGIS",
+    ],
+    "Pengolahan Data": [
+        "Python",
+        "Streamlit",
+        "GeoPandas",
+        "Pandas",
+        "R",
+    ],
+    "Riset & Kartografi": [
+        "Penulisan Ilmiah",
+        "Pemodelan Spasial",
+        "Tata Letak Peta",
+    ],
 }
 
 PROJECTS = [
     {
         "id": "spatial-1",
-        "title": "Analisis Kerentanan Banjir Perkotaan Berbasis Multi-Criteria Decision Analysis",
+        "index": "01",
+        "title": "[Contoh] Pemetaan Kerentanan Banjir Berbasis Multi-Criteria Decision Analysis",
         "category": "Analisis Spasial",
         "year": "2025",
-        "role": "Spatial Analyst",
-        "highlight": "Pemetaan 5 kelas risiko banjir & rekomendasi prioritas drainase",
+        "role": "Analis Spasial",
+        "featured": True,
         "summary": (
-            "Mengintegrasikan data kemiringan lereng (DEM), curah hujan, tutupan lahan, "
-            "dan jarak dari sungai menggunakan metode Analytical Hierarchy Process (AHP) "
-            "untuk memetakan zona rawan banjir."
+            "Template entri untuk proyek GIS atau overlay tematik. Ganti dengan "
+            "cakupan wilayah, sumber data, dan pertanyaan utama analisis kamu."
         ),
-        "problem": "Belum adanya peta mikro kerentanan banjir terbaru untuk penentuan prioritas intervensi.",
-        "method": "Overlay terbobot (Weighted Overlay) & AHP menggunakan citra Sentinel-2 dan DEMNAS.",
-        "result": "Mengidentifikasi 18% wilayah studi berada pada kelas kerentanan tinggi dengan akurasi validasi titik genangan 84%.",
-        "tools": ["QGIS", "Google Earth Engine", "Python", "AHP"],
-        "link_label": "Lihat Peta / Repo",
+        "problem": "[Isi dengan masalah lapangan atau kesenjangan data yang ingin dijawab.]",
+        "method": "[Contoh metode: AHP dan Weighted Overlay memakai data DEM, curah hujan, dan tutupan lahan.]",
+        "result": "[Isi dengan temuan terukur dari hasil asli kamu. Hindari angka contoh di versi publik.]",
+        "tools": ["QGIS", "Google Earth Engine", "Python"],
+        "link_label": "Buka Repositori / Peta",
         "link_url": "",
     },
     {
         "id": "lomba-1",
-        "title": "Perencanaan Kawasan Berorientasi Transit (TOD) Rendah Emisi",
+        "index": "02",
+        "title": "[Contoh] Konsep Penataan Koridor Transit Rendah Emisi",
         "category": "Lomba",
         "year": "2025",
-        "role": "Ketua Tim & GIS Specialist",
-        "highlight": "🏆 Finalis / Juara Nasional Kompetisi Inovasi Wilayah",
+        "role": "Ketua Tim",
+        "featured": False,
         "summary": (
-            "Menyusun konsep penataan koridor transit terpadu untuk meningkatkan aksesibilitas "
-            "pejalan kaki dan menurunkan emisi transportasi harian mahasiswa & pekerja."
+            "Template entri kompetisi atau sayembara. Cantumkan nama lomba, peran "
+            "kamu di tim, serta inti gagasan yang diajukan."
         ),
-        "problem": "Tingginya ketergantungan kendaraan pribadi pada radius 1 km dari simpul transportasi publik.",
-        "method": "Network Analysis (isochrone jalan kaki 5–15 menit), survei preferensi komuter, dan simulasi skenario ruang terbuka hijau.",
-        "result": "Desain koridor meningkatkan cakupan akses jalan kaki aman sebesar 42% dan lolos sebagai karya terbaik tingkat nasional.",
-        "tools": ["QGIS Network Analysis", "Spatial Design", "Pitch Deck"],
+        "problem": "[Isi dengan tantangan kasus yang diberikan penyelenggara lomba.]",
+        "method": "[Contoh metode: Network Analysis isochrone jalan kaki dan survei responden.]",
+        "result": "[Isi dengan capaian nyata, misalnya finalis, juara, atau rekomendasi yang diterima.]",
+        "tools": ["QGIS Network Analysis", "Kartografi", "Presentasi"],
         "link_label": "Lihat Poster / Slide",
         "link_url": "",
     },
     {
         "id": "research-1",
-        "title": "Dinamika Perubahan Tutupan Lahan dan Urban Heat Island (UHI) 2015–2025",
+        "index": "03",
+        "title": "[Contoh] Perubahan Tutupan Lahan dan Suhu Permukaan Daratan",
         "category": "Research",
         "year": "2024",
-        "role": "Co-Author / Research Assistant",
-        "highlight": "📄 Studi deret waktu 10 tahun menggunakan citra satelit",
+        "role": "Asisten Peneliti",
+        "featured": False,
         "summary": (
-            "Penelitian mengenai hubungan alih fungsi lahan vegetasi menjadi lahan terbangun "
-            "terhadap peningkatan suhu permukaan daratan (Land Surface Temperature)."
+            "Template entri riset, paper, atau poster ilmiah. Ringkas rentang waktu "
+            "pengamatan, citra/dataset, dan kesimpulan utama."
         ),
-        "problem": "Kenaikan suhu rata-rata kawasan pinggiran kota akibat ekspansi permukiman cepat.",
-        "method": "Ekstraksi NDVI, NDBI, dan Land Surface Temperature (LST) dari Landsat 8/9 di Google Earth Engine serta uji regresi spasial.",
-        "result": "Korelasi negatif kuat antara kerapatan vegetasi dan suhu permukaan (R² = 0.76), menemukan kenaikan rata-rata +2.4°C pada area ekspansi baru.",
-        "tools": ["Google Earth Engine", "Landsat 8/9", "R / Python", "Scientific Writing"],
-        "link_label": "Baca Abstrak / Paper",
+        "problem": "[Isi dengan rumusan masalah penelitian kamu.]",
+        "method": "[Contoh metode: ekstraksi NDVI, NDBI, dan LST dari citra Landsat 8/9.]",
+        "result": "[Isi dengan ringkasan hasil uji statistik atau publikasi yang terbit.]",
+        "tools": ["Google Earth Engine", "Landsat 8/9", "R / Python"],
+        "link_label": "Baca Paper / Abstrak",
         "link_url": "",
     },
     {
         "id": "tugas-1",
-        "title": "Analisis Kesesuaian Lokasi Fasilitas Kesehatan Baru dengan Buffer & Voronoi",
+        "index": "04",
+        "title": "[Contoh] Evaluasi Jangkauan Fasilitas Kesehatan per Kecamatan",
         "category": "Tugas Kuliah",
         "year": "2024",
-        "role": "Individu — Mata Kuliah Sistem Informasi Geografis",
-        "highlight": "📊 Evaluasi ketimpangan jangkauan layanan publik per kecamatan",
+        "role": "Tugas Individu (Sistem Informasi Geografis)",
+        "featured": False,
         "summary": (
-            "Studi kasus evaluasi distribusi fasilitas kesehatan eksisting terhadap kepadatan "
-            "penduduk untuk menentukan titik optimal pembangunan fasilitas baru."
+            "Template entri tugas kuliah pilihan yang paling kuat untuk ditampilkan "
+            "ke dosen, tim riset, atau rekruter."
         ),
-        "problem": "Beberapa kelurahan padat penduduk berada di luar jangkauan layanan darurat < 15 menit.",
-        "method": "Poligon Thiessen/Voronoi, analisis rasio kapasitas per 10.000 penduduk, dan Location-Allocation.",
-        "result": "Merekomendasikan 3 titik lokasi prioritas yang mampu menaikkan persentase penduduk terlayani dari 68% menjadi 91%.",
-        "tools": ["ArcGIS / QGIS", "Pandas", "Kartografi Tematik"],
+        "problem": "[Isi dengan pertanyaan studi kasus pada mata kuliah terkait.]",
+        "method": "[Contoh metode: Buffer, poligon Thiessen/Voronoi, dan rasio layanan penduduk.]",
+        "result": "[Isi dengan kesimpulan utama atau peta rekomendasi lokasi.]",
+        "tools": ["ArcGIS Pro", "Pandas", "Tata Letak Peta"],
         "link_label": "Lihat Laporan",
         "link_url": "",
     },
 ]
 
-# Contoh titik data spasial untuk demo peta interaktif di halaman web
+# CONTOH DATA titik spasial fiktif untuk demonstrasi halaman peta interaktif.
+# Ganti dengan file GeoJSON/CSV dari proyek nyata kamu.
 SAMPLE_SPATIAL_POINTS = [
-    {"nama": "Zona A - Pusat Kota", "lat": -6.2000, "lon": 106.8166, "indeks_risiko": 82, "ndvi": 0.21, "kategori": "Tinggi"},
-    {"nama": "Zona B - Koridor Sungai", "lat": -6.2150, "lon": 106.8300, "indeks_risiko": 91, "ndvi": 0.18, "kategori": "Tinggi"},
-    {"nama": "Zona C - Kawasan Kampus", "lat": -6.1850, "lon": 106.8280, "indeks_risiko": 48, "ndvi": 0.46, "kategori": "Sedang"},
-    {"nama": "Zona D - Permukiman Timur", "lat": -6.2080, "lon": 106.8520, "indeks_risiko": 64, "ndvi": 0.31, "kategori": "Sedang"},
-    {"nama": "Zona E - Ruang Terbuka Hijau", "lat": -6.1780, "lon": 106.8020, "indeks_risiko": 24, "ndvi": 0.68, "kategori": "Rendah"},
-    {"nama": "Zona F - Sub-Urban Selatan", "lat": -6.2320, "lon": 106.8100, "indeks_risiko": 35, "ndvi": 0.57, "kategori": "Rendah"},
-    {"nama": "Zona G - Kawasan Industri", "lat": -6.1900, "lon": 106.8600, "indeks_risiko": 77, "ndvi": 0.22, "kategori": "Tinggi"},
-    {"nama": "Zona H - Taman Kota Barat", "lat": -6.1960, "lon": 106.7920, "indeks_risiko": 29, "ndvi": 0.62, "kategori": "Rendah"},
+    {"nama": "Zona Contoh A", "lat": -6.2000, "lon": 106.8166, "indeks_risiko": 82, "ndvi": 0.21, "kategori": "Tinggi"},
+    {"nama": "Zona Contoh B", "lat": -6.2150, "lon": 106.8300, "indeks_risiko": 91, "ndvi": 0.18, "kategori": "Tinggi"},
+    {"nama": "Zona Contoh C", "lat": -6.1850, "lon": 106.8280, "indeks_risiko": 48, "ndvi": 0.46, "kategori": "Sedang"},
+    {"nama": "Zona Contoh D", "lat": -6.2080, "lon": 106.8520, "indeks_risiko": 64, "ndvi": 0.31, "kategori": "Sedang"},
+    {"nama": "Zona Contoh E", "lat": -6.1780, "lon": 106.8020, "indeks_risiko": 24, "ndvi": 0.68, "kategori": "Rendah"},
+    {"nama": "Zona Contoh F", "lat": -6.2320, "lon": 106.8100, "indeks_risiko": 35, "ndvi": 0.57, "kategori": "Rendah"},
+    {"nama": "Zona Contoh G", "lat": -6.1900, "lon": 106.8600, "indeks_risiko": 77, "ndvi": 0.22, "kategori": "Tinggi"},
+    {"nama": "Zona Contoh H", "lat": -6.1960, "lon": 106.7920, "indeks_risiko": 29, "ndvi": 0.62, "kategori": "Rendah"},
 ]
