@@ -29,7 +29,7 @@ st.set_page_config(
 # ---------------------------------------------------------------------------
 # Konstanta desain & kategori
 # ---------------------------------------------------------------------------
-NAV_PAGES = ["Home", "Work Log", "Interactive Map", "Contact & CV"]
+NAV_PAGES = ["Who I am", "Work I've done", "Off the clock", "Say hello!"]
 TRAIL_ORDER = ["Analisis Spasial", "Lomba", "Research", "Tugas Kuliah"]
 FILTER_OPTIONS = ["Semua", "Analisis Spasial", "Lomba", "Research", "Tugas Kuliah"]
 RISK_OPTIONS = ["Tinggi", "Sedang", "Rendah"]
@@ -553,6 +553,38 @@ h2.section-title {
 h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; color: var(--ink); margin: 0.6rem 0 0.3rem 0 !important; padding: 0 !important; }
 .empty-body { color: var(--muted); max-width: 48ch; margin: 0 auto 0.65rem auto; line-height: 1.6; }
 
+/* Kartu Off the clock */
+[class*="st-key-off_card_"] {
+    background: var(--surface);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 1.45rem 1.5rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    animation: rise 420ms var(--ease) backwards;
+}
+.off-card-kicker {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-bright);
+    margin: 0 0 0.4rem 0;
+}
+.off-card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 0.5rem 0;
+}
+.off-card-body {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--muted);
+    margin: 0;
+}
+
 /* Kontak */
 .contact-list { list-style: none; padding: 0; margin: 0 0 1rem 0; }
 .contact-list li { padding: 0.85rem 0; border-bottom: 1px solid rgba(104, 160, 230, 0.18); display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; }
@@ -715,7 +747,7 @@ EMPTY_ICON = """
 # ---------------------------------------------------------------------------
 # State & callback navigasi
 # ---------------------------------------------------------------------------
-st.session_state.setdefault("nav", "Home")
+st.session_state.setdefault("nav", "Who I am")
 st.session_state.setdefault("cat", "Semua")
 st.session_state.setdefault("q", "")
 st.session_state.setdefault("risk", list(RISK_OPTIONS))
@@ -797,9 +829,9 @@ def project_card(proj: dict, position: int, heading: str = "h2", show_details: b
 # ---------------------------------------------------------------------------
 # Bar atas (Floating sticky pill navbar)
 # ---------------------------------------------------------------------------
-current_page = st.session_state.get("nav", "Home")
+current_page = st.session_state.get("nav", "Who I am")
 with st.container(key="topbar"):
-    col_brand, col_nav, col_actions = st.columns([1.0, 2.5, 1.0], vertical_alignment="center")
+    col_brand, col_nav, col_actions = st.columns([1.0, 2.6, 0.9], vertical_alignment="center")
     with col_brand:
         html(
             f"""
@@ -819,7 +851,7 @@ with st.container(key="topbar"):
                 st.button(page_name, key=btn_key, type="tertiary", width="content", on_click=go_to, args=(page_name,))
     with col_actions:
         with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center"):
-            st.button("View Work", key="top_btn_karya", type="primary", on_click=go_to, args=("Work Log", "Semua"))
+            st.button("View Work", key="top_btn_karya", type="primary", on_click=go_to, args=("Work I've done", "Semua"))
 
 
 # ---------------------------------------------------------------------------
@@ -841,8 +873,8 @@ def page_home() -> None:
         """
     )
     with st.container(horizontal=True, gap="small"):
-        st.button("Explore Work Log", key="cta_karya", type="primary", on_click=go_to, args=("Work Log",))
-        st.button("Open Interactive Map", key="cta_peta", on_click=go_to, args=("Interactive Map",))
+        st.button("Explore my work", key="cta_karya", type="primary", on_click=go_to, args=("Work I've done",))
+        st.button("Say hello!", key="cta_hello", on_click=go_to, args=("Say hello!",))
 
     html(
         f"""
@@ -883,7 +915,7 @@ def page_home() -> None:
                     "Explore",
                     key=f"stop_{meta['slug']}",
                     on_click=go_to,
-                    args=("Work Log", cat),
+                    args=("Work I've done", cat),
                 )
 
     wave_divider()
@@ -901,7 +933,7 @@ def page_home() -> None:
     if featured:
         project_card(featured, 0, heading="h3", show_details=False)
         with st.container(horizontal=True, horizontal_alignment="right"):
-            st.button("View All Work", key="see_all", type="primary", on_click=go_to, args=("Work Log", "Semua"))
+            st.button("View All Work", key="see_all", type="primary", on_click=go_to, args=("Work I've done", "Semua"))
     else:
         empty_state("featured", "No projects yet", "Add your first project in data/projects.py.")
 
@@ -928,7 +960,7 @@ def page_projects() -> None:
     html(
         """
         <div class="fade">
-        <h1 class="page-title">Work Log</h1>
+        <h1 class="page-title">Work I've done</h1>
         <p class="page-lead">Coursework, competitions, and research, grouped by category.</p>
         </div>
         """
@@ -1107,11 +1139,53 @@ def page_map() -> None:
         )
 
 
+def page_off_the_clock() -> None:
+    html(
+        """
+        <div class="fade">
+        <h1 class="page-title">Off the clock</h1>
+        <p class="page-lead">Things I enjoy, notice, and spend time on outside maps, transport data, and studio deadlines.</p>
+        </div>
+        """
+    )
+
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        with st.container(key="off_card_1"):
+            html(
+                """
+                <p class="off-card-kicker">01 · Interests</p>
+                <h2 class="off-card-title">Beyond the Desk</h2>
+                <p class="off-card-body">Space for your personal hobbies, creative outlets, sports, music, or books you are currently into.</p>
+                """
+            )
+    with c2:
+        with st.container(key="off_card_2"):
+            html(
+                """
+                <p class="off-card-kicker">02 · Places</p>
+                <h2 class="off-card-title">Favorite Spots & Walks</h2>
+                <p class="off-card-body">Space for favorite cities, transit rides, coffee spots, or places you love observing on foot.</p>
+                """
+            )
+
+    wave_divider()
+
+    with st.container(key="off_card_3"):
+        html(
+            """
+            <p class="off-card-kicker">03 · Moments</p>
+            <h2 class="off-card-title">Photo Journal / Notes</h2>
+            <p class="off-card-body">Ready for a photo gallery, short reflections, or organizations & volunteering stories you want to share here.</p>
+            """
+        )
+
+
 def page_contact() -> None:
     html(
         """
         <div class="fade">
-        <h1 class="page-title">Contact & CV</h1>
+        <h1 class="page-title">Say hello!</h1>
         <p class="page-lead">Have a project or collaboration in mind? Get in touch through this page or download the CV.</p>
         </div>
         """
@@ -1153,12 +1227,12 @@ def page_contact() -> None:
 
 
 PAGES = {
-    "Home": page_home,
-    "Work Log": page_projects,
-    "Interactive Map": page_map,
-    "Contact & CV": page_contact,
+    "Who I am": page_home,
+    "Work I've done": page_projects,
+    "Off the clock": page_off_the_clock,
+    "Say hello!": page_contact,
 }
-PAGES.get(st.session_state.get("nav", "Home"), page_home)()
+PAGES.get(st.session_state.get("nav", "Who I am"), page_home)()
 
 # ---------------------------------------------------------------------------
 # Footer
