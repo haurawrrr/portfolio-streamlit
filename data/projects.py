@@ -19,7 +19,7 @@ PROFILE = {
     ),
     "email": "",
     "linkedin": "",
-    "github": "",
+    "github": "https://github.com/haurawrrr",
     "instagram": "",
 }
 
