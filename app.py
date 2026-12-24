@@ -160,27 +160,65 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
     gap: 0.35rem;
 }
-.st-key-nav label[data-baseweb="radio"] {
-    margin: 0;
-    padding: 0.5rem 0.9rem;
+/* Sembunyikan lingkaran radio di semua versi Streamlit */
+.st-key-nav [data-testid="stRadio"] input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+.st-key-nav [data-testid="stRadio"] label > div:first-child,
+.st-key-nav [data-testid="stRadio"] label > span:first-child,
+.st-key-nav label[data-baseweb="radio"] > div:first-child,
+.st-key-nav [data-testid="stRadio"] label svg,
+.st-key-nav [data-testid="stRadio"] label > div:not(:has(p)) {
+    display: none !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.st-key-nav [data-testid="stRadio"] label {
+    margin: 0 !important;
+    padding: 0.45rem 0.8rem !important;
     min-height: 44px;
+    display: inline-flex !important;
     align-items: center;
-    border-radius: 999px;
-    transition: background-color 200ms ease-out;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    cursor: pointer;
 }
-.st-key-nav label[data-baseweb="radio"] > div:first-child { display: none; }
-.st-key-nav label[data-baseweb="radio"]:hover { background: rgba(124, 179, 66, 0.10); }
-.st-key-nav label[data-baseweb="radio"]:has(input:checked) {
-    background: rgba(124, 179, 66, 0.14);
+.st-key-nav [data-testid="stRadio"] label p {
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: #5A5E66;
+    margin: 0;
+    transition: color 180ms ease-out;
 }
-.st-key-nav label[data-baseweb="radio"]:has(input:checked) p { font-weight: 700; color: var(--navy); }
-.st-key-nav label[data-baseweb="radio"]:has(input:focus-visible) {
+.st-key-nav [data-testid="stRadio"] label:hover p {
+    color: var(--navy) !important;
+}
+.st-key-nav [data-testid="stRadio"] label:has(input:checked) {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.st-key-nav [data-testid="stRadio"] label:has(input:checked) p {
+    font-weight: 700 !important;
+    color: var(--navy) !important;
+    text-decoration: underline;
+    text-decoration-color: #7CB342;
+    text-decoration-thickness: 2.5px;
+    text-underline-offset: 7px;
+}
+.st-key-nav [data-testid="stRadio"] label:has(input:focus-visible) {
     outline: 2px solid var(--navy);
     outline-offset: 2px;
+    border-radius: 8px !important;
 }
-.st-key-nav label[data-baseweb="radio"] p { font-size: 0.94rem; font-weight: 500; color: #4A4E57; }
 
 /* Tombol pill & gradient sesuai referensi */
 .stButton > button, .stDownloadButton > button, .stLinkButton > a {
