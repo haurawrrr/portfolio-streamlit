@@ -1,33 +1,11 @@
 """
 Portofolio web Haura Shafiyyah (Streamlit).
-
-Arah desain: DESIGN.md "Ghibli-Inspired Narrative Map".
-Design Read: portofolio akademik pribadi untuk dosen, tim riset, juri lomba,
-dan rekruter, dengan bahasa visual peta naratif cat air yang lembut.
-Dial: ENERGY 2 / RHYTHM 2 / MOTION 2 (brief: density 5, variance 4, motion 4).
-
-Alasan keputusan utama (R-31):
-- Warna: kertas #FAF8F2, teks arang #2B2B2B, aksen navy #212635 untuk semua
-  kontrol. Hijau rumput, biru langit, dan merah muda dari brief dipakai sebagai
-  sapuan cat air dan penanda kategori, tidak pernah sebagai warna teks, agar
-  kontras teks tetap lolos WCAG AA.
-- Tipografi: Quicksand (brief) untuk semua teks; JetBrains Mono (brief) hanya
-  untuk metadata teknis seperti nomor indeks, tahun, nilai, dan koordinat.
-- Motif identitas: jalur setapak titik-titik yang menghubungkan karya, muncul
-  di peta hero, penghubung antar karya, pemisah seksi, dan footer.
-- Tata letak: hero terbelah (teks kiri, peta kanan) dan baris karya zig-zag
-  sesuai brief, tanpa grid tiga kolom yang sama besar.
-- Ilustrasi: SVG inline buatan sendiri bergaya garis tangan + sapuan cat air
-  (filter turbulensi), berhubungan langsung dengan tiap kategori karya.
-- Radius: 15px untuk tombol, kartu, input; 8px untuk tag metadata kecil;
-  30px untuk wadah empty state.
-- Gerak: fade + naik 16px selama 420ms saat elemen muncul, hover 200ms,
-  semuanya dimatikan saat prefers-reduced-motion aktif.
+Tema gelap atmosferik terinspirasi A-SPACE dengan latar foto udara pesisir.
 """
 
+import base64
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
 
 import folium
 import pandas as pd
@@ -36,7 +14,6 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from data.projects import (
-    IS_SAMPLE_DATA,
     PROFILE,
     PROJECTS,
     SAMPLE_SPATIAL_POINTS,
@@ -50,103 +27,128 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Konstanta desain
+# Konstanta desain & kategori
 # ---------------------------------------------------------------------------
 NAV_PAGES = ["Home", "Work Log", "Interactive Map", "Contact & CV"]
-TRAIL_ORDER = ["Tugas Kuliah", "Lomba", "Research", "Analisis Spasial"]
+TRAIL_ORDER = ["Analisis Spasial", "Lomba", "Research", "Tugas Kuliah"]
 FILTER_OPTIONS = ["Semua", "Analisis Spasial", "Lomba", "Research", "Tugas Kuliah"]
 RISK_OPTIONS = ["Tinggi", "Sedang", "Rendah"]
 
 CATEGORY_STYLE = {
-    "Analisis Spasial": {"slug": "spasial", "dot": "#0A2140", "tint": "rgba(10,33,64,0.12)", "wash": "#2F4E6A"},
-    "Lomba": {"slug": "lomba", "dot": "#40647C", "tint": "rgba(64,100,124,0.15)", "wash": "#557B92"},
-    "Research": {"slug": "research", "dot": "#1D3855", "tint": "rgba(29,56,85,0.14)", "wash": "#40647C"},
-    "Tugas Kuliah": {"slug": "tugas", "dot": "#557B92", "tint": "rgba(85,123,146,0.14)", "wash": "#7B9DB2"},
+    "Analisis Spasial": {
+        "slug": "spasial",
+        "subtitle": "GIS & Spatial Modeling",
+        "dot": "#68A0E6",
+        "tint": "rgba(104, 160, 230, 0.16)",
+    },
+    "Lomba": {
+        "slug": "lomba",
+        "subtitle": "Mobility Competitions",
+        "dot": "#7CC6D4",
+        "tint": "rgba(124, 198, 212, 0.16)",
+    },
+    "Research": {
+        "slug": "research",
+        "subtitle": "Urban & Policy Studies",
+        "dot": "#8DA9F0",
+        "tint": "rgba(141, 169, 240, 0.16)",
+    },
+    "Tugas Kuliah": {
+        "slug": "tugas",
+        "subtitle": "ITB Coursework",
+        "dot": "#94B3D1",
+        "tint": "rgba(148, 179, 209, 0.16)",
+    },
 }
 
-# Warna kelas risiko pada peta (semantik data: rendah -> tinggi).
-RISK_COLORS = {"Rendah": "#557B92", "Sedang": "#D99B43", "Tinggi": "#C44D58"}
+RISK_COLORS = {"Rendah": "#5BB98B", "Sedang": "#E5A94C", "Tinggi": "#E0636D"}
 
-PAPER_GRAIN_SVG = (
-    "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'>"
-    "<filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/>"
-    "<feColorMatrix values='0 0 0 0 0.17  0 0 0 0 0.15  0 0 0 0 0.10  0 0 0 0.10 0'/></filter>"
-    "<rect width='100%' height='100%' filter='url(#g)'/></svg>"
+
+@st.cache_data(show_spinner=False)
+def load_bg_data_uri() -> str:
+    bg_path = Path(__file__).parent / "assets" / "hero-bg.jpg"
+    if not bg_path.exists():
+        return ""
+    encoded = base64.b64encode(bg_path.read_bytes()).decode("ascii")
+    return f"data:image/jpeg;base64,{encoded}"
+
+
+BG_URI = load_bg_data_uri()
+BG_LAYER = (
+    f"linear-gradient(90deg, rgba(5, 9, 17, 0.86) 0%, rgba(5, 9, 17, 0.64) 48%, rgba(5, 9, 17, 0.38) 100%), "
+    f"linear-gradient(180deg, rgba(5, 9, 17, 0.48) 0%, rgba(5, 9, 17, 0.72) 44%, rgba(5, 9, 17, 0.96) 76%, #050911 100%), "
+    f"url('{BG_URI}')"
+    if BG_URI
+    else "linear-gradient(180deg, #07101E 0%, #050911 100%)"
 )
-PAPER_GRAIN_URI = "data:image/svg+xml;utf8," + quote(PAPER_GRAIN_SVG)
 
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@400;500;600;700&display=swap');
 
 :root {
-    --paper: #F7F9FB;
-    --surface: #FFFFFF;
-    --line: #D7E1EA;
-    --ink: #0F1E30;
-    --muted: #4C6277;
-    --navy: #0A2140;
-    --navy-dark: #07172D;
-    --steel: #2F4E6A;
-    --slate: #557B92;
-    --grass: #2F4E6A;
-    --sky: #557B92;
-    --pink: #40647C;
-    --r-sm: 15px;
-    --r-md: 30px;
+    --bg: #050911;
+    --surface: rgba(13, 25, 41, 0.88);
+    --surface-solid: #0D1929;
+    --surface-hover: rgba(19, 36, 58, 0.94);
+    --line: rgba(104, 160, 230, 0.22);
+    --line-strong: rgba(123, 176, 242, 0.45);
+    --ink: #F3F7FC;
+    --muted: #A4B6CC;
+    --accent: #5489CE;
+    --accent-bright: #7BB0F2;
+    --accent-hover: #679BE0;
+    --r-sm: 12px;
+    --r-md: 18px;
     --r-tag: 8px;
     --mono: 'JetBrains Mono', ui-monospace, monospace;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Latar halus bernuansa biru-abu terang selaras dengan gradien navy -> steel blue */
+/* Latar belakang foto udara pesisir + vignette gelap A-SPACE */
 .stApp {
-    background:
-        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 34%),
-        radial-gradient(circle at 88% 12%, rgba(85, 123, 146, 0.08) 0%, rgba(85, 123, 146, 0) 32%),
-        linear-gradient(180deg, #F4F7FA 0%, #F7F9FB 55%, #EFF4F8 100%);
+    background-color: var(--bg);
+    background-image: __BG_LAYER__;
+    background-size: cover;
+    background-position: center top;
     background-attachment: fixed;
+    color: var(--ink);
 }
 header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stHeaderActionElements"] { display: none; }
 
 .block-container, [data-testid="stMainBlockContainer"] {
-    max-width: 1280px;
+    max-width: 1220px;
     padding: 0 1.75rem 0 1.75rem;
 }
 
 /* Aksesibilitas dasar */
-a, button, summary, [role="button"], [role="tab"], label[data-baseweb="radio"], [data-baseweb="select"] { cursor: pointer; }
+a, button, summary, [role="button"], [role="tab"], [data-baseweb="select"] { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: 0.5; }
 a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus-visible {
-    outline: 2px solid var(--navy);
+    outline: 2px solid var(--accent-bright);
     outline-offset: 2px;
-}
-[data-baseweb="input"]:focus-within, [data-baseweb="select"]:focus-within, [data-baseweb="textarea"]:focus-within {
-    outline: 2px solid var(--navy);
-    outline-offset: 2px;
-    border-radius: var(--r-sm);
 }
 
-/* Gerak masuk: fade + naik 16px, 420ms ease-out */
-@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+/* Gerak masuk halus */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .rise { animation: rise 420ms var(--ease) backwards; }
-.fade { animation: fade 200ms ease-out backwards; }
+.fade { animation: fade 220ms ease-out backwards; }
 
-/* Bar atas mengambang, sticky saat di-scroll, padding atas-bawah & kiri-kanan simetris */
+/* Bar atas mengambang, gelap transparan, sticky saat di-scroll */
 .st-key-topbar {
     position: sticky;
     top: 3.2rem;
     z-index: 999;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(215, 225, 234, 0.95);
+    background: rgba(9, 17, 29, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(123, 176, 242, 0.24);
     border-radius: 999px;
-    box-shadow: 0 8px 26px rgba(10, 33, 64, 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
     padding: 0.55rem 1.6rem !important;
-    margin: 0.75rem 0 2.25rem 0;
+    margin: 0.75rem 0 2.5rem 0;
 }
 .st-key-topbar [data-testid="stHorizontalBlock"] {
     align-items: center !important;
@@ -176,28 +178,29 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: #DCE6EE;
+    background: rgba(104, 160, 230, 0.18);
+    border: 1px solid rgba(123, 176, 242, 0.35);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
 .brand-text { display: flex; align-items: center; line-height: 1; }
-.brand-name { font-size: 1.08rem; font-weight: 700; color: var(--navy); letter-spacing: -0.015em; white-space: nowrap; line-height: 1; }
-.brand-sub { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+.brand-name { font-size: 1.08rem; font-weight: 700; color: var(--ink); letter-spacing: 0.01em; white-space: nowrap; line-height: 1; }
 
-/* Tombol CTA kanan di navbar dibuat lebih ramping */
+/* Tombol CTA kanan di navbar ramping */
 .st-key-top_btn_karya button {
     min-height: 38px !important;
     height: 38px !important;
-    padding: 0.35rem 1.15rem !important;
+    padding: 0.35rem 1.2rem !important;
+    border-radius: 999px !important;
 }
 .st-key-top_btn_karya button p {
     font-size: 0.875rem !important;
     line-height: 1 !important;
 }
 
-/* Jangan ubah overflow stMain agar scroll halaman tetap normal! */
+/* Jangan ubah overflow stMain agar scroll halaman tetap normal */
 [data-testid="stMainBlockContainer"], [data-testid="stVerticalBlock"] {
     overflow: visible !important;
 }
@@ -233,7 +236,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
 .st-key-topnav .stButton > button p {
     font-size: 0.94rem !important;
     font-weight: 500 !important;
-    color: #5A5E66 !important;
+    color: var(--muted) !important;
     white-space: nowrap !important;
     transition: color 180ms ease-out;
 }
@@ -242,85 +245,85 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     box-shadow: none !important;
     transform: none !important;
 }
-.st-key-topnav .stButton > button:hover p {
-    color: var(--navy) !important;
-}
+.st-key-topnav .stButton > button:hover p { color: var(--ink) !important; }
 .st-key-topnav [class*="st-key-nav_active_"] button p {
-    color: var(--navy) !important;
+    color: var(--ink) !important;
     font-weight: 700 !important;
     text-decoration: underline !important;
-    text-decoration-color: #2F4E6A !important;
+    text-decoration-color: var(--accent-bright) !important;
     text-decoration-thickness: 2.5px !important;
     text-underline-offset: 7px !important;
 }
 
-/* Tombol pill & gradient navy -> steel blue sesuai swatch warna */
+/* Tombol gaya A-SPACE (biru langit tegas + outline tipis gelap) */
 .stButton > button, .stDownloadButton > button, .stLinkButton > a {
-    min-height: 46px;
-    border-radius: 999px;
-    padding: 0.6rem 1.45rem;
+    min-height: 44px;
+    border-radius: 10px;
+    padding: 0.55rem 1.45rem;
     font-weight: 600;
     transition: background 200ms ease-out, box-shadow 200ms ease-out, transform 200ms ease-out, border-color 200ms ease-out;
 }
-.stButton > button p, .stDownloadButton > button p, .stLinkButton > a p { font-weight: 600; font-size: 0.95rem; }
+.stButton > button p, .stDownloadButton > button p, .stLinkButton > a p { font-weight: 600; font-size: 0.94rem; }
 [data-testid="stBaseButton-primary"] {
-    background: linear-gradient(100deg, #0A2140 0%, #2F4E6A 55%, #557B92 100%);
-    border: none;
+    background: var(--accent);
+    border: 1px solid rgba(123, 176, 242, 0.4);
     color: #FFFFFF;
-    box-shadow: 0 6px 18px rgba(10, 33, 64, 0.22);
+    box-shadow: 0 6px 20px rgba(84, 137, 206, 0.28);
 }
 [data-testid="stBaseButton-primary"] p { color: #FFFFFF !important; }
 [data-testid="stBaseButton-primary"]:hover {
-    background: linear-gradient(100deg, #07172D 0%, #243F57 55%, #46697F 100%);
-    box-shadow: 0 10px 24px rgba(10, 33, 64, 0.30);
+    background: var(--accent-hover);
+    border-color: var(--accent-bright);
+    box-shadow: 0 10px 26px rgba(104, 160, 230, 0.36);
     transform: translateY(-2px);
 }
 [data-testid="stBaseButton-primary"]:active { transform: translateY(0); box-shadow: none; }
 [data-testid="stBaseButton-secondary"], [data-testid="stBaseLinkButton-secondary"] {
-    background: rgba(255, 255, 255, 0.92);
-    border: 1.5px solid #40647C;
-    color: #1D3855;
+    background: rgba(13, 25, 41, 0.72);
+    border: 1px solid rgba(123, 176, 242, 0.38);
+    color: var(--ink);
 }
-[data-testid="stBaseButton-secondary"] p, [data-testid="stBaseLinkButton-secondary"] p { color: #1D3855 !important; }
+[data-testid="stBaseButton-secondary"] p, [data-testid="stBaseLinkButton-secondary"] p { color: var(--ink) !important; }
 [data-testid="stBaseButton-secondary"]:hover, [data-testid="stBaseLinkButton-secondary"]:hover {
-    background: rgba(47, 78, 106, 0.08);
-    border-color: #0A2140;
+    background: rgba(84, 137, 206, 0.18);
+    border-color: var(--accent-bright);
     transform: translateY(-1px);
 }
 [data-testid="stBaseButton-secondary"]:active, [data-testid="stBaseLinkButton-secondary"]:active { transform: translateY(1px); }
 
 /* Hero */
+.hero-wrap {
+    padding: 2.25rem 0 1.25rem 0;
+    max-width: 660px;
+}
 h1.hero-name {
-    font-size: clamp(2.6rem, 4.9vw, 4.05rem) !important;
+    font-size: clamp(2.7rem, 5vw, 4.2rem) !important;
     font-weight: 700 !important;
-    letter-spacing: -0.025em;
-    line-height: 1.1 !important;
-    color: var(--navy);
+    letter-spacing: -0.02em;
+    line-height: 1.08 !important;
+    color: #FFFFFF;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
     margin: 0 0 1.25rem 0 !important;
     padding: 0 !important;
 }
-.hero-gradient {
-    background: linear-gradient(95deg, #0A2140 0%, #2F4E6A 50%, #557B92 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
+.hero-accent { color: var(--accent-bright); }
 .hero-bio {
     font-size: 1.06rem;
-    line-height: 1.7;
-    max-width: 50ch;
+    line-height: 1.72;
+    max-width: 56ch;
     margin: 0 0 1.75rem 0;
-    color: #3E5266;
+    color: #D2DFEE;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
 }
 .hero-stats {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 3.25rem;
-    border-top: 1px solid #D7E1EA;
-    margin-top: 2rem;
-    padding-top: 1.65rem;
+    gap: 3.5rem;
+    border-top: 1px solid rgba(123, 176, 242, 0.22);
+    margin: 2.25rem 0 2.5rem 0;
+    padding-top: 1.75rem;
     width: 100%;
 }
 .hero-stat { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.25rem; }
@@ -328,202 +331,193 @@ h1.hero-name {
     font-size: 2.6rem;
     font-weight: 700;
     line-height: 1.1;
-    color: #1D3855;
+    color: var(--accent-bright);
 }
-.hero-stat-label { font-size: 1rem; color: #546A7F; font-weight: 500; }
+.hero-stat-label { font-size: 1rem; color: var(--muted); font-weight: 500; }
 
-/* Kolase 3 kartu gradien navy -> steel blue di kanan hero */
-.pastel-stage {
-    position: relative;
-    width: 100%;
-    max-width: 560px;
-    aspect-ratio: 560 / 430;
-    margin-left: auto;
-    animation: rise 420ms var(--ease) 100ms backwards;
+/* 4 Kartu Kategori di bawah Hero (gaya LEO / HI-SPEED A-SPACE) */
+[class*="st-key-cat_card_"] {
+    background: var(--surface);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 1.5rem 1.15rem 1.2rem 1.15rem;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    transition: transform 220ms var(--ease), border-color 220ms ease-out, background 220ms ease-out;
+    animation: rise 420ms var(--ease) backwards;
 }
-.cloud-puff {
-    position: absolute;
-    background: rgba(255, 255, 255, 0.82);
-    border-radius: 999px;
-    pointer-events: none;
+[class*="st-key-cat_card_"]:hover {
+    transform: translateY(-4px);
+    border-color: var(--line-strong);
+    background: var(--surface-hover);
 }
-.cloud-puff::before, .cloud-puff::after {
-    content: "";
-    position: absolute;
-    background: rgba(255, 255, 255, 0.82);
-    border-radius: 50%;
-}
-.cloud-1 { top: -6%; right: 6%; width: 92px; height: 28px; }
-.cloud-1::before { width: 42px; height: 42px; left: 16px; top: -20px; }
-.cloud-1::after { width: 32px; height: 32px; right: 16px; top: -12px; }
-.cloud-2 { bottom: 18%; left: -12%; width: 76px; height: 22px; opacity: 0.7; }
-.cloud-2::before { width: 32px; height: 32px; left: 12px; top: -14px; }
-.cloud-2::after { width: 24px; height: 24px; right: 12px; top: -8px; }
-
-.pastel-tile {
-    position: absolute;
-    border-radius: 24px;
-    padding: 1.25rem 1.35rem;
+.cat-card-icon {
     display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    color: #FFFFFF;
-    box-shadow: 0 18px 36px rgba(10, 33, 64, 0.14);
-    transition: transform 240ms var(--ease), box-shadow 240ms var(--ease);
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 0.9rem;
 }
-.pastel-tile:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 24px 44px rgba(10, 33, 64, 0.20);
-}
-.tile-top {
-    top: 4%;
-    left: 16%;
-    width: 39%;
-    height: 41%;
-    background: linear-gradient(135deg, #0A2140 0%, #2F4E6A 55%, #557B92 100%);
-}
-.tile-right {
-    top: 41%;
-    right: 2%;
-    width: 37%;
-    height: 41%;
-    background: linear-gradient(135deg, #2F4E6A 0%, #4E728A 55%, #84A5BA 100%);
-}
-.tile-left {
-    bottom: 6%;
-    left: 28%;
-    width: 35%;
-    height: 33%;
-    background: linear-gradient(135deg, #1D3855 0%, #3E617A 55%, #6A8FA6 100%);
-}
-.tile-title {
-    font-size: 1rem;
+.cat-card-title {
+    font-size: 1.02rem;
     font-weight: 700;
-    line-height: 1.2;
-    color: rgba(255, 255, 255, 0.96);
-    text-shadow: 0 1px 6px rgba(33, 38, 53, 0.16);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 0 0 0.35rem 0;
 }
-.tile-sub {
+.cat-card-count {
     font-family: var(--mono);
-    font-size: 0.72rem;
-    color: rgba(255, 255, 255, 0.90);
-    margin-top: 0.2rem;
-    text-shadow: 0 1px 6px rgba(33, 38, 53, 0.16);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--accent-bright);
+    margin: 0 0 0.25rem 0;
 }
+.cat-card-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0 0 1rem 0;
+}
+[class*="st-key-cat_card_"] .stButton {
+    display: flex;
+    justify-content: center;
+}
+[class*="st-key-cat_card_"] .stButton > button {
+    min-height: 36px;
+    padding: 0.3rem 1.1rem;
+    font-size: 0.84rem;
+}
+[class*="st-key-cat_card_"] .stButton > button p { font-size: 0.84rem; }
 
-.hero-visual svg, .vignette svg { display: block; width: 100%; height: auto; }
-.map-hint { font-size: 0.875rem; font-weight: 500; color: var(--muted); margin: 0.5rem 0 0.45rem 0; }
+/* Pemisah gelombang halus A-SPACE */
+.wave-divider { margin: clamp(2.5rem, 5vw, 4.25rem) 0; }
+.wave-divider svg { display: block; width: 100%; height: 48px; }
+.trail-connector { width: 0; height: 32px; margin: 0.35rem auto; border-left: 2px dotted rgba(123, 176, 242, 0.35); }
 
-/* Judul halaman dan seksi */
+/* Judul halaman & seksi */
 h1.page-title {
-    font-size: 2.25rem !important;
+    font-size: 2.3rem !important;
     font-weight: 700 !important;
     line-height: 1.15 !important;
     letter-spacing: -0.015em;
-    margin: 1.5rem 0 0.5rem 0 !important;
+    color: var(--ink);
+    margin: 1.25rem 0 0.5rem 0 !important;
     padding: 0 !important;
 }
-.page-lead { font-size: 1.05rem; line-height: 1.6; max-width: 64ch; color: var(--ink); margin: 0 0 1rem 0; }
+.page-lead { font-size: 1.05rem; line-height: 1.65; max-width: 64ch; color: var(--muted); margin: 0 0 1.25rem 0; }
+.section-kicker {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-bright);
+    margin: 0 0 0.35rem 0;
+}
 h2.section-title {
-    font-size: 1.5rem !important;
+    font-size: 1.65rem !important;
     font-weight: 700 !important;
     line-height: 1.25 !important;
-    margin: 0 0 0.4rem 0 !important;
+    color: var(--ink);
+    margin: 0 0 0.45rem 0 !important;
     padding: 0 !important;
 }
-.section-intro { color: var(--muted); max-width: 58ch; line-height: 1.6; margin: 0 0 1.25rem 0; }
+.section-intro { color: var(--muted); max-width: 58ch; line-height: 1.6; margin: 0 0 1.35rem 0; }
 .sample-note {
     font-size: 0.875rem;
     color: var(--ink);
-    background: rgba(79, 195, 247, 0.14);
+    background: rgba(84, 137, 206, 0.14);
+    border: 1px solid rgba(123, 176, 242, 0.25);
     border-radius: var(--r-sm);
-    padding: 0.6rem 0.9rem;
+    padding: 0.65rem 0.95rem;
     margin: 0 0 1.25rem 0;
     max-width: 72ch;
 }
 
-/* Pemisah seksi: jalur setapak (motif identitas) */
-.trail-divider { margin: clamp(2rem, 4vw, 4rem) 0; }
-.trail-divider svg { display: block; width: 100%; height: 40px; }
-.trail-connector { width: 0; height: 36px; margin: 0.35rem auto; border-left: 3px dotted rgba(33, 38, 53, 0.4); }
-
-/* Kartu karya zig-zag */
+/* Kartu karya zig-zag gelap */
 [class*="st-key-proj_"] {
     background: var(--surface);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--line);
     border-radius: var(--r-sm);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-    padding: 1.25rem 1.5rem;
-    transition: box-shadow 200ms ease-out, transform 200ms ease-out;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    padding: 1.4rem 1.6rem;
+    transition: border-color 200ms ease-out, transform 200ms ease-out;
     animation: rise 420ms var(--ease) backwards;
 }
-[class*="st-key-proj_"]:hover { box-shadow: 0 8px 24px rgba(33, 38, 53, 0.10); transform: translateY(-2px); }
-.work-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.75rem; margin-bottom: 0.6rem; }
+[class*="st-key-proj_"]:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.work-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.75rem; margin-bottom: 0.65rem; }
 .work-index { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
 .cat-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.875rem;
+    font-size: 0.84rem;
     font-weight: 600;
     color: var(--ink);
-    border-radius: var(--r-sm);
-    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
 }
-.cat-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--chip-dot); flex-shrink: 0; }
+.cat-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--chip-dot); flex-shrink: 0; }
 .work-title {
-    font-size: 1.5rem !important;
+    font-size: 1.45rem !important;
     font-weight: 700 !important;
-    line-height: 1.25 !important;
-    margin: 0 0 0.5rem 0 !important;
+    line-height: 1.28 !important;
+    margin: 0 0 0.55rem 0 !important;
     padding: 0 !important;
     color: var(--ink);
 }
-.work-summary { line-height: 1.6; max-width: 62ch; margin: 0 0 0.75rem 0; color: var(--ink); }
-.tool-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.work-summary { line-height: 1.65; max-width: 62ch; margin: 0 0 0.85rem 0; color: #C5D3E4; }
+.tool-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .tool-tag {
     font-family: var(--mono);
     font-size: 0.75rem;
-    color: #3E424A;
-    background: rgba(33, 38, 53, 0.05);
-    border: 1px solid var(--line);
+    color: #C7D9EE;
+    background: rgba(84, 137, 206, 0.14);
+    border: 1px solid rgba(123, 176, 242, 0.26);
     border-radius: var(--r-tag);
-    padding: 0.15rem 0.5rem;
+    padding: 0.18rem 0.55rem;
 }
-.vignette { border-radius: var(--r-sm); }
-[data-testid="stExpander"] details { border-radius: var(--r-sm); border-color: var(--line); background: var(--paper); }
-[data-testid="stExpander"] summary p { font-weight: 600; }
+.vignette {
+    background: rgba(5, 9, 17, 0.55);
+    border: 1px solid rgba(104, 160, 230, 0.16);
+    border-radius: var(--r-sm);
+    padding: 0.5rem;
+}
+.vignette svg { display: block; width: 100%; height: auto; }
+[data-testid="stExpander"] details { border-radius: var(--r-sm); border-color: var(--line); background: rgba(7, 14, 24, 0.7); }
+[data-testid="stExpander"] summary p { font-weight: 600; color: var(--ink); }
 
 /* Keahlian */
-.skill-group { padding: 0.9rem 0; border-bottom: 1px dotted rgba(33, 38, 53, 0.3); }
+.skill-group { padding: 0.95rem 0; border-bottom: 1px solid rgba(104, 160, 230, 0.18); }
 .skill-group:last-child { border-bottom: none; }
-.skill-group-title { font-weight: 700; margin-bottom: 0.45rem; }
+.skill-group-title { font-weight: 700; color: var(--ink); margin-bottom: 0.5rem; }
 
-/* Metrik */
+/* Metrik halaman peta */
 [data-testid="stMetric"] {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--r-sm);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-    padding: 0.9rem 1.1rem;
+    padding: 0.95rem 1.15rem;
 }
 [data-testid="stMetricLabel"] p { font-size: 0.875rem; font-weight: 500; color: var(--muted); }
-[data-testid="stMetricValue"] { font-family: var(--mono); font-size: 1.6rem; color: var(--navy); }
+[data-testid="stMetricValue"] { font-family: var(--mono); font-size: 1.65rem; color: var(--accent-bright); }
 
 /* Legenda peta */
-.map-legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.875rem; font-weight: 500; margin: 0.5rem 0 0 0; }
-.legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
-.legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--navy); }
+.map-legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); margin: 0.65rem 0 0 0; }
+.legend-item { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legend-dot { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.7); }
 
-/* Skeleton (tanpa spinner bulat) */
+/* Skeleton loading */
 .skeleton-stack { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
-.skeleton { position: relative; overflow: hidden; background: #EFEADD; border-radius: var(--r-sm); }
+.skeleton { position: relative; overflow: hidden; background: rgba(13, 25, 41, 0.85); border-radius: var(--r-sm); }
 .skeleton::after {
     content: "";
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    background: linear-gradient(90deg, transparent, rgba(123, 176, 242, 0.15), transparent);
     animation: shimmer 1.2s ease-in-out infinite;
 }
 @keyframes shimmer { to { transform: translateX(100%); } }
@@ -533,43 +527,42 @@ h2.section-title {
     align-items: center;
     text-align: center;
     background: var(--surface);
-    border: 1.5px dashed #CFC8B6;
+    border: 1px dashed var(--line-strong);
     border-radius: var(--r-md);
     padding: 2rem 1.5rem;
     animation: rise 420ms var(--ease) backwards;
 }
 [class*="st-key-empty_"] .stButton, [class*="st-key-empty_"] .stLinkButton { display: flex; justify-content: center; }
-.empty-icon svg { width: 84px; height: 84px; margin: 0 auto; display: block; }
-h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; margin: 0.6rem 0 0.3rem 0 !important; padding: 0 !important; }
-.empty-body { color: var(--muted); max-width: 48ch; margin: 0 auto 0.5rem auto; line-height: 1.6; }
+.empty-icon svg { width: 76px; height: 76px; margin: 0 auto; display: block; }
+h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; color: var(--ink); margin: 0.6rem 0 0.3rem 0 !important; padding: 0 !important; }
+.empty-body { color: var(--muted); max-width: 48ch; margin: 0 auto 0.65rem auto; line-height: 1.6; }
 
 /* Kontak */
 .contact-list { list-style: none; padding: 0; margin: 0 0 1rem 0; }
-.contact-list li { padding: 0.8rem 0; border-bottom: 1px dotted rgba(33, 38, 53, 0.3); display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; }
+.contact-list li { padding: 0.85rem 0; border-bottom: 1px solid rgba(104, 160, 230, 0.18); display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: baseline; }
 .contact-label { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); min-width: 6rem; }
-.contact-list a { color: var(--navy); font-weight: 600; text-underline-offset: 3px; word-break: break-all; }
+.contact-list a { color: var(--accent-bright); font-weight: 600; text-underline-offset: 3px; word-break: break-all; }
 .contact-missing { color: var(--muted); font-size: 0.9rem; }
 
 /* Footer */
-.site-footer { margin-top: clamp(4rem, 8vw, 8rem); }
-.site-footer svg { display: block; width: 100%; height: 90px; }
-.site-footer p { text-align: center; font-size: 0.875rem; color: var(--muted); margin: 0; padding: 0.75rem 0 1.75rem 0; }
-.site-footer a { color: var(--navy); font-weight: 600; text-underline-offset: 3px; }
+.site-footer { margin-top: clamp(3.5rem, 7vw, 6rem); border-top: 1px solid rgba(104, 160, 230, 0.18); padding: 1.75rem 0 2.25rem 0; }
+.site-footer p { text-align: center; font-size: 0.875rem; color: var(--muted); margin: 0; }
+.site-footer a { color: var(--accent-bright); font-weight: 600; text-underline-offset: 3px; }
 
-/* Mobile: semua kolom turun di bawah 768px */
+/* Mobile */
 @media (max-width: 768px) {
-    .block-container, [data-testid="stMainBlockContainer"] { padding: 0.75rem 1rem 0 1rem; }
+    .block-container, [data-testid="stMainBlockContainer"] { padding: 0.5rem 1rem 0 1rem; }
     [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 1rem; }
     [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
         width: 100% !important;
         flex: 1 1 100% !important;
         min-width: 100% !important;
     }
-    .st-key-topbar { position: static; border-radius: 24px; margin: 0.75rem 0 1.25rem 0; padding: 0.75rem 1.15rem; }
+    .st-key-topbar { position: static; border-radius: 22px; margin: 0.75rem 0 1.25rem 0; padding: 0.75rem 1.15rem !important; }
     .st-key-topnav { flex-wrap: wrap !important; justify-content: flex-start !important; }
-    .pastel-stage { max-width: 100%; margin: 1rem auto 0 auto; }
-    .hero-stats { gap: 1.5rem; }
-    [class*="st-key-proj_"] { padding: 1rem; }
+    .hero-wrap { padding: 1rem 0 0.5rem 0; }
+    .hero-stats { gap: 1.75rem; }
+    [class*="st-key-proj_"] { padding: 1.1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -581,29 +574,17 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; mar
     }
 }
 </style>
-""".replace("__GRAIN__", PAPER_GRAIN_URI)
+""".replace("__BG_LAYER__", BG_LAYER)
 
 st.markdown(CSS, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
-# Helper
+# Helper & Ikon Line-Art A-SPACE
 # ---------------------------------------------------------------------------
 def html(block: str) -> None:
-    """Render HTML tanpa baris kosong agar tidak dibaca sebagai Markdown."""
     cleaned = "\n".join(line.strip() for line in block.splitlines() if line.strip())
     st.markdown(cleaned, unsafe_allow_html=True)
-
-
-def wc_filter(fid: str, scale: int = 14, freq: float = 0.04, seed: int = 3) -> str:
-    """Filter SVG yang membuat tepi bentuk terlihat seperti sapuan cat air."""
-    return (
-        f'<filter id="{fid}" x="-20%" y="-20%" width="140%" height="140%">'
-        f'<feTurbulence type="fractalNoise" baseFrequency="{freq}" numOctaves="3" seed="{seed}" result="n"/>'
-        f'<feDisplacementMap in="SourceGraphic" in2="n" scale="{scale}" xChannelSelector="R" yChannelSelector="G" result="d"/>'
-        f'<feGaussianBlur in="d" stdDeviation="0.8"/>'
-        "</filter>"
-    )
 
 
 def category_counts() -> dict[str, int]:
@@ -622,129 +603,76 @@ def category_chip(category: str) -> str:
     )
 
 
-def trail_divider() -> None:
+def wave_divider() -> None:
     html(
         """
-        <div class="trail-divider" aria-hidden="true">
-        <svg viewBox="0 0 1200 40" preserveAspectRatio="none" focusable="false">
-        <path d="M0 26 C 200 6, 380 38, 600 20 S 1000 6, 1200 24" fill="none" stroke="#212635" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 10" vector-effect="non-scaling-stroke"/>
+        <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1200 48" preserveAspectRatio="none" focusable="false">
+        <path d="M0 30 C 220 4, 420 46, 650 22 C 880 -2, 1040 42, 1200 18" fill="none" stroke="#7BB0F2" stroke-opacity="0.34" stroke-width="1.6"/>
+        <path d="M0 24 C 240 44, 460 6, 700 28 C 920 46, 1080 10, 1200 28" fill="none" stroke="#5489CE" stroke-opacity="0.22" stroke-width="1.2"/>
         </svg>
         </div>
         """
     )
 
 
-# ---------------------------------------------------------------------------
-# Ilustrasi SVG (garis tangan + cat air)
-# ---------------------------------------------------------------------------
-def narrative_map_svg(counts: dict[str, int]) -> str:
-    def count_label(cat: str) -> str:
-        return f"{counts.get(cat, 0)} entri"
-
-    return f"""
-    <div class="hero-visual">
-    <svg viewBox="0 0 560 440" role="img" aria-labelledby="map-title map-desc" xmlns="http://www.w3.org/2000/svg">
-    <title id="map-title">Peta perjalanan karya</title>
-    <desc id="map-desc">Ilustrasi peta cat air. Jalur setapak menghubungkan empat tempat: Tugas Kuliah, Lomba, Research, dan Analisis Spasial.</desc>
-    <defs>{wc_filter("wc-hero", 16, 0.035, 7)}{wc_filter("wc-hero-soft", 26, 0.018, 11)}</defs>
-    <ellipse cx="290" cy="80" rx="272" ry="76" fill="#4FC3F7" opacity="0.16" filter="url(#wc-hero-soft)"/>
-    <path d="M18 428 C 30 330, 120 318, 170 330 C 230 272, 300 300, 340 268 C 400 200, 470 172, 546 160 L 546 430 Z" fill="#7CB342" opacity="0.18" filter="url(#wc-hero-soft)"/>
-    <path d="M8 250 C 90 232, 150 262, 220 252 S 330 318, 410 312 S 520 352, 556 344" fill="none" stroke="#4FC3F7" stroke-width="16" stroke-linecap="round" opacity="0.42" filter="url(#wc-hero)"/>
-    <g fill="#FAF8F2" stroke="#212635" stroke-width="1.6" stroke-linejoin="round">
-    <path d="M64 92 Q62 74 82 76 Q88 58 108 64 Q124 56 130 74 Q148 74 144 92 Z"/>
-    <path d="M232 70 Q232 56 248 58 Q254 44 270 50 Q284 44 288 60 Q302 60 298 72 Z"/>
-    </g>
-    <path d="M70 392 C 120 380, 140 312, 200 300 C 260 288, 300 270, 340 232 C 380 194, 420 124, 470 112" fill="none" stroke="#212635" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 9"/>
-    <ellipse cx="70" cy="396" rx="38" ry="10" fill="#7CB342" opacity="0.42" filter="url(#wc-hero)"/>
-    <path d="M50 394 L50 370 L70 353 L90 370 L90 394 Z" fill="#FFFDF7" stroke="#212635" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M45 374 L70 350 L95 374" fill="none" stroke="#212635" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M64 394 L64 380 L76 380 L76 394" fill="#F48FB1" fill-opacity="0.6" stroke="#212635" stroke-width="1.6" stroke-linejoin="round"/>
-    <text x="102" y="386" class="map-label">Tugas Kuliah</text>
-    <text x="102" y="402" class="map-count">{count_label("Tugas Kuliah")}</text>
-    <path d="M158 306 Q200 264 242 306 Z" fill="#7CB342" opacity="0.55" filter="url(#wc-hero)"/>
-    <path d="M158 306 Q200 264 242 306" fill="none" stroke="#212635" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M200 286 L200 244" stroke="#212635" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M200 245 Q213 241 227 248 Q214 254 200 260 Z" fill="#F48FB1" fill-opacity="0.85" stroke="#212635" stroke-width="1.4" stroke-linejoin="round"/>
-    <text x="236" y="326" class="map-label">Lomba</text>
-    <text x="236" y="342" class="map-count">{count_label("Lomba")}</text>
-    <circle cx="338" cy="194" r="22" fill="#7CB342" opacity="0.6" filter="url(#wc-hero)"/>
-    <path d="M320 198 Q316 178 334 173 Q352 168 357 187 Q363 205 346 211 Q328 216 320 198 Z" fill="none" stroke="#212635" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M338 236 L338 209" stroke="#212635" stroke-width="1.8" stroke-linecap="round"/>
-    <circle cx="363" cy="224" r="9" fill="#4FC3F7" fill-opacity="0.3" stroke="#212635" stroke-width="1.8"/>
-    <path d="M369 231 L377 240" stroke="#212635" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="317" cy="186" r="3" fill="#F48FB1"/>
-    <circle cx="353" cy="180" r="2.5" fill="#F48FB1"/>
-    <text x="318" y="242" text-anchor="end" class="map-label">Research</text>
-    <text x="318" y="258" text-anchor="end" class="map-count">{count_label("Research")}</text>
-    <ellipse cx="470" cy="114" rx="52" ry="18" fill="#4FC3F7" opacity="0.28" filter="url(#wc-hero)"/>
-    <g fill="none" stroke="#212635" stroke-width="1.2" stroke-opacity="0.55">
-    <ellipse cx="470" cy="114" rx="44" ry="14"/>
-    <ellipse cx="470" cy="114" rx="27" ry="8.5"/>
-    </g>
-    <path d="M470 114 C 462 102, 455 94, 455 84 A 15 15 0 1 1 485 84 C 485 94, 478 102, 470 114 Z" fill="#4FC3F7" fill-opacity="0.85" stroke="#212635" stroke-width="1.8" stroke-linejoin="round"/>
-    <circle cx="470" cy="84" r="5" fill="#FFFDF7" stroke="#212635" stroke-width="1.4"/>
-    <text x="470" y="40" text-anchor="middle" class="map-label">Analisis Spasial</text>
-    <text x="470" y="56" text-anchor="middle" class="map-count">{count_label("Analisis Spasial")}</text>
-    <g stroke="#5E8F2E" stroke-width="1.6" stroke-linecap="round" fill="none">
-    <path d="M128 418 q3 -9 6 0 q3 -11 6 0"/>
-    <path d="M262 368 q3 -8 6 0 q3 -10 6 0"/>
-    <path d="M420 262 q3 -8 6 0 q3 -10 6 0"/>
-    </g>
-    <g transform="translate(516 396)">
-    <path d="M0 -18 L6 4 L0 0 L-6 4 Z" fill="#212635"/>
-    <path d="M0 18 L6 -4 L0 0 L-6 -4 Z" fill="none" stroke="#212635" stroke-width="1.2"/>
-    <text x="0" y="-24" text-anchor="middle" class="map-count">U</text>
-    </g>
-    </svg>
-    </div>
-    """
+def brand_badge_svg() -> str:
+    return (
+        '<span class="brand-badge" aria-hidden="true">'
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<circle cx="12" cy="12" r="8.5" stroke="#7BB0F2" stroke-width="1.6"/>'
+        '<path d="M12 6.5 L14.5 12 L12 10.6 L9.5 12 Z" fill="#7BB0F2"/>'
+        '<path d="M12 17.5 L14.5 12 L12 13.4 L9.5 12 Z" stroke="#F3F7FC" stroke-width="1.1"/>'
+        '</svg></span>'
+    )
 
 
-VIGNETTE_ICONS = {
+CATEGORY_LINE_ICONS = {
     "Analisis Spasial": """
-        <path d="M70 60 L100 50 L140 62 L170 52 L170 112 L140 122 L100 110 L70 120 Z" fill="#FFFDF7" stroke="#212635" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M100 50 L100 110 M140 62 L140 122" stroke="#212635" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M80 104 Q100 80 120 92 T 156 72" fill="none" stroke="#212635" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1 6"/>
-        <path d="M156 76 C 151 69, 147 65, 147 60 A 9 9 0 1 1 165 60 C 165 65, 161 69, 156 76 Z" fill="#F48FB1" stroke="#212635" stroke-width="1.6" stroke-linejoin="round"/>
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="24" cy="24" rx="18" ry="8" stroke="#7BB0F2" stroke-width="1.4" transform="rotate(-30 24 24)"/>
+        <ellipse cx="24" cy="24" rx="18" ry="8" stroke="#7BB0F2" stroke-width="1.4" transform="rotate(30 24 24)"/>
+        <circle cx="24" cy="24" r="5" stroke="#F3F7FC" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="1.8" fill="#7BB0F2"/>
+        </svg>
     """,
     "Lomba": """
-        <path d="M60 128 Q120 64 180 128 Z" fill="#7CB342" fill-opacity="0.45"/>
-        <path d="M60 128 Q120 64 180 128" fill="none" stroke="#212635" stroke-width="2" stroke-linecap="round"/>
-        <path d="M120 97 L120 40" stroke="#212635" stroke-width="2" stroke-linecap="round"/>
-        <path d="M120 41 Q138 36 156 45 Q139 53 120 58 Z" fill="#F48FB1" stroke="#212635" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M84 128 Q100 112 112 104" fill="none" stroke="#212635" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1 6"/>
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 36 L12 10" stroke="#7BB0F2" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M12 12 L34 12 L29 19 L34 26 L12 26" stroke="#7BB0F2" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M8 36 L22 36" stroke="#F3F7FC" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
     """,
     "Research": """
-        <path d="M66 72 Q93 60 120 74 Q147 60 174 72 L174 120 Q147 110 120 122 Q93 110 66 120 Z" fill="#FFFDF7" stroke="#212635" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M120 74 L120 122" stroke="#212635" stroke-width="1.6"/>
-        <path d="M78 84 Q94 79 108 85 M78 96 Q94 91 108 97 M132 85 Q146 79 162 84" fill="none" stroke="#212635" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.6"/>
-        <circle cx="160" cy="62" r="15" fill="#4FC3F7" fill-opacity="0.3" stroke="#212635" stroke-width="2"/>
-        <path d="M171 73 L184 86" stroke="#212635" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M148 104 Q150 92 162 90 Q162 102 148 104 Z" fill="#7CB342" stroke="#212635" stroke-width="1.3"/>
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="22" cy="22" r="11" stroke="#7BB0F2" stroke-width="1.5"/>
+        <path d="M30 30 L39 39" stroke="#7BB0F2" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M17 24 L20 20 L23 23 L27 17" stroke="#F3F7FC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
     """,
     "Tugas Kuliah": """
-        <path d="M82 44 L152 44 Q158 44 158 50 L158 118 Q158 124 152 124 L82 124 Z" fill="#FFFDF7" stroke="#212635" stroke-width="2" stroke-linejoin="round"/>
-        <g fill="#FAF8F2" stroke="#212635" stroke-width="1.4">
-        <circle cx="82" cy="56" r="3.5"/><circle cx="82" cy="72" r="3.5"/><circle cx="82" cy="88" r="3.5"/><circle cx="82" cy="104" r="3.5"/>
-        </g>
-        <path d="M96 64 L144 64 M96 78 L144 78 M96 92 L130 92" stroke="#212635" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.55"/>
-        <path d="M146 122 L180 88 L188 96 L154 130 Z" fill="#F48FB1" fill-opacity="0.8" stroke="#212635" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M146 122 L142 134 L154 130" fill="#FFFDF7" stroke="#212635" stroke-width="1.6" stroke-linejoin="round"/>
+        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="11" y="9" width="26" height="30" rx="3" stroke="#7BB0F2" stroke-width="1.5"/>
+        <path d="M17 17 L31 17 M17 23 L31 23 M17 29 L25 29" stroke="#F3F7FC" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
     """,
 }
 
 
 def vignette_svg(category: str, uid: str) -> str:
-    style = CATEGORY_STYLE.get(category, CATEGORY_STYLE["Tugas Kuliah"])
-    fid = f"wc-{uid}"
-    icon = VIGNETTE_ICONS.get(category, VIGNETTE_ICONS["Tugas Kuliah"])
+    icon = CATEGORY_LINE_ICONS.get(category, CATEGORY_LINE_ICONS["Tugas Kuliah"])
     return f"""
     <div class="vignette" aria-hidden="true">
-    <svg viewBox="0 0 240 160" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <defs>{wc_filter(fid, 18, 0.03, len(uid) + 3)}</defs>
-    <path d="M28 118 C 16 70, 78 26, 130 34 C 192 42, 228 80, 214 118 C 200 152, 58 156, 28 118 Z" fill="{style['wash']}" opacity="0.34" filter="url(#{fid})"/>
-    <path d="M22 140 Q120 126 218 140" fill="none" stroke="#212635" stroke-opacity="0.5" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1 8"/>
-    {icon}
+    <svg viewBox="0 0 240 140" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="g_{uid}" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#5489CE" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#050911" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+    <rect width="240" height="140" fill="url(#g_{uid})"/>
+    <path d="M16 112 C 65 82, 115 124, 165 92 S 212 72, 228 84" fill="none" stroke="#7BB0F2" stroke-opacity="0.35" stroke-width="1.4" stroke-dasharray="2 6"/>
+    <g transform="translate(97 44)">{icon}</g>
     </svg>
     </div>
     """
@@ -753,27 +681,16 @@ def vignette_svg(category: str, uid: str) -> str:
 EMPTY_ICON = """
 <div class="empty-icon" aria-hidden="true">
 <svg viewBox="0 0 96 96" focusable="false" xmlns="http://www.w3.org/2000/svg">
-<circle cx="48" cy="48" r="36" fill="#4FC3F7" fill-opacity="0.18"/>
-<circle cx="48" cy="48" r="30" fill="none" stroke="#212635" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
-<path d="M48 22 L55 48 L48 44 L41 48 Z" fill="#212635"/>
-<path d="M48 74 L55 48 L48 52 L41 48 Z" fill="#FFFDF7" stroke="#212635" stroke-width="1.6" stroke-linejoin="round"/>
-<circle cx="48" cy="48" r="3" fill="#F48FB1" stroke="#212635" stroke-width="1.2"/>
+<circle cx="48" cy="48" r="32" fill="rgba(84,137,206,0.14)" stroke="#7BB0F2" stroke-width="1.5" stroke-dasharray="2 6"/>
+<path d="M48 24 L54 48 L48 44 L42 48 Z" fill="#7BB0F2"/>
+<path d="M48 72 L54 48 L48 52 L42 48 Z" fill="none" stroke="#F3F7FC" stroke-width="1.4"/>
 </svg>
 </div>
 """
 
-FOOTER_HILLS = """
-<svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-<defs>{filter}</defs>
-<path d="M0 70 C 160 30, 300 40, 460 58 C 620 76, 760 26, 920 34 C 1040 40, 1120 56, 1200 50 L1200 90 L0 90 Z" fill="#557B92" opacity="0.20" filter="url(#wc-foot)"/>
-<path d="M0 80 C 200 50, 360 70, 560 62 C 760 54, 900 74, 1200 64 L1200 90 L0 90 Z" fill="#1D3855" opacity="0.16" filter="url(#wc-foot)"/>
-<path d="M40 74 C 300 50, 520 76, 760 60 S 1100 58, 1160 56" fill="none" stroke="#0A2140" stroke-opacity="0.45" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 10" vector-effect="non-scaling-stroke"/>
-</svg>
-""".replace("{filter}", wc_filter("wc-foot", 20, 0.02, 5))
-
 
 # ---------------------------------------------------------------------------
-# State dan callback navigasi
+# State & callback navigasi
 # ---------------------------------------------------------------------------
 st.session_state.setdefault("nav", "Home")
 st.session_state.setdefault("cat", "Semua")
@@ -841,54 +758,21 @@ def project_card(proj: dict, position: int, heading: str = "h2", show_details: b
                 """
             )
             if show_details:
-                with st.expander("Rincian: latar belakang, metode, dan hasil"):
-                    st.markdown("**Latar belakang**")
+                with st.expander("Details: problem, method, and results"):
+                    st.markdown("**Background**")
                     st.write(proj["problem"])
-                    st.markdown("**Metode & data**")
+                    st.markdown("**Method & Data**")
                     st.write(proj["method"])
-                    st.markdown("**Hasil & dampak**")
+                    st.markdown("**Results & Impact**")
                     st.write(proj["result"])
                     if proj["link_url"]:
                         st.link_button(proj["link_label"], proj["link_url"])
                     else:
-                        st.caption("Lampiran belum ditautkan.")
-
-
-def brand_badge_svg() -> str:
-    return (
-        '<span class="brand-badge" aria-hidden="true">'
-        '<svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">'
-        '<path d="M14 25 C14 25 22 17.5 22 11.5 A8 8 0 1 0 6 11.5 C6 17.5 14 25 14 25 Z" fill="#1D3855"/>'
-        '<circle cx="11.2" cy="10.8" r="1.35" fill="#FFFFFF"/>'
-        '<circle cx="16.8" cy="10.8" r="1.35" fill="#FFFFFF"/>'
-        '<path d="M11.6 14 Q14 16.2 16.4 14" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>'
-        '</svg></span>'
-    )
-
-
-def pastel_collage_html(counts: dict[str, int]) -> str:
-    return f"""
-    <div class="pastel-stage" role="img" aria-label="Kolase kartu kategori portofolio: Analisis Spasial, Lomba, dan Research">
-        <div class="cloud-puff cloud-1" aria-hidden="true"></div>
-        <div class="cloud-puff cloud-2" aria-hidden="true"></div>
-        <div class="pastel-tile tile-top">
-            <div class="tile-title">Analisis Spasial</div>
-            <div class="tile-sub">{counts.get("Analisis Spasial", 0)} entri</div>
-        </div>
-        <div class="pastel-tile tile-right">
-            <div class="tile-title">Lomba</div>
-            <div class="tile-sub">{counts.get("Lomba", 0)} entri</div>
-        </div>
-        <div class="pastel-tile tile-left">
-            <div class="tile-title">Research</div>
-            <div class="tile-sub">{counts.get("Research", 0)} entri</div>
-        </div>
-    </div>
-    """
+                        st.caption("Attachment link not added yet.")
 
 
 # ---------------------------------------------------------------------------
-# Bar atas (Floating sticky pill navbar: Logo kiri | Menu tengah | 1 CTA kanan)
+# Bar atas (Floating sticky pill navbar)
 # ---------------------------------------------------------------------------
 current_page = st.session_state.get("nav", "Home")
 with st.container(key="topbar"):
@@ -924,59 +808,69 @@ def page_home() -> None:
     total_categories = len(CATEGORY_STYLE)
     total_tools = sum(len(items) for items in SKILLS.values())
 
-    col_text, col_visual = st.columns([1.05, 1.0], gap="large", vertical_alignment="center")
-
-    with col_text:
-        html(
-            f"""
-            <div class="rise">
-            <h1 class="hero-name">Cities and mobility,<br><span class="hero-gradient">mapped</span><br>with data</h1>
+    # Hero kiri di atas background foto udara (kanan dibiarkan lega agar foto terlihat)
+    html(
+        f"""
+        <div class="hero-wrap rise">
+            <h1 class="hero-name">Cities and mobility,<br><span class="hero-accent">mapped</span><br>with data</h1>
             <p class="hero-bio">{escape(PROFILE['bio'])}</p>
-            </div>
-            """
-        )
-        with st.container(horizontal=True, gap="small"):
-            st.button("Explore Work Log", key="cta_karya", type="primary", on_click=go_to, args=("Work Log",))
-            st.button("Open Interactive Map", key="cta_peta", on_click=go_to, args=("Interactive Map",))
+        </div>
+        """
+    )
+    with st.container(horizontal=True, gap="small"):
+        st.button("Explore Work Log", key="cta_karya", type="primary", on_click=go_to, args=("Work Log",))
+        st.button("Open Interactive Map", key="cta_peta", on_click=go_to, args=("Interactive Map",))
 
-        html(
-            f"""
-            <div class="hero-stats rise">
-                <div class="hero-stat">
-                    <span class="hero-stat-num">{total_projects}</span>
-                    <span class="hero-stat-label">Projects</span>
-                </div>
-                <div class="hero-stat">
-                    <span class="hero-stat-num">{total_categories}</span>
-                    <span class="hero-stat-label">Categories</span>
-                </div>
-                <div class="hero-stat">
-                    <span class="hero-stat-num">{total_tools}</span>
-                    <span class="hero-stat-label">Tools & Skills</span>
-                </div>
+    html(
+        f"""
+        <div class="hero-stats rise">
+            <div class="hero-stat">
+                <span class="hero-stat-num">{total_projects}</span>
+                <span class="hero-stat-label">Projects</span>
             </div>
-            """
-        )
+            <div class="hero-stat">
+                <span class="hero-stat-num">{total_categories}</span>
+                <span class="hero-stat-label">Categories</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-num">{total_tools}</span>
+                <span class="hero-stat-label">Tools & Skills</span>
+            </div>
+        </div>
+        """
+    )
 
-    with col_visual:
-        html(pastel_collage_html(counts))
-        html('<p class="map-hint" style="text-align:center;">Quick category shortcuts:</p>')
-        with st.container(horizontal=True, horizontal_alignment="center", gap="small", key="map_stops"):
-            for cat in TRAIL_ORDER:
+    # Baris kartu kategori di bawah Hero (gaya A-SPACE LEO / HI-SPEED)
+    card_cols = st.columns(len(TRAIL_ORDER), gap="medium")
+    for col, cat in zip(card_cols, TRAIL_ORDER):
+        meta = CATEGORY_STYLE[cat]
+        count = counts.get(cat, 0)
+        unit = "Entry" if count == 1 else "Entries"
+        with col:
+            with st.container(key=f"cat_card_{meta['slug']}"):
+                html(
+                    f"""
+                    <div class="cat-card-icon">{CATEGORY_LINE_ICONS[cat]}</div>
+                    <div class="cat-card-title">{escape(cat)}</div>
+                    <div class="cat-card-count">{count} {unit}</div>
+                    <div class="cat-card-sub">{escape(meta['subtitle'])}</div>
+                    """
+                )
                 st.button(
-                    f"{cat} ({counts.get(cat, 0)})",
-                    key=f"stop_{CATEGORY_STYLE[cat]['slug']}",
+                    "Explore",
+                    key=f"stop_{meta['slug']}",
                     on_click=go_to,
                     args=("Work Log", cat),
                 )
 
-    trail_divider()
+    wave_divider()
 
     html(
         """
         <div class="rise">
-        <h2 class="section-title">Featured Work</h2>
-        <p class="section-intro">A selected starting point from the work log.</p>
+        <p class="section-kicker">Featured Work</p>
+        <h2 class="section-title">Selected Highlight</h2>
+        <p class="section-intro">A starting point from the spatial analysis and mobility work log.</p>
         </div>
         """
     )
@@ -984,16 +878,17 @@ def page_home() -> None:
     if featured:
         project_card(featured, 0, heading="h3", show_details=False)
         with st.container(horizontal=True, horizontal_alignment="right"):
-            st.button("View all work", key="see_all", on_click=go_to, args=("Work Log", "Semua"))
+            st.button("View All Work", key="see_all", type="primary", on_click=go_to, args=("Work Log", "Semua"))
     else:
         empty_state("featured", "No projects yet", "Add your first project in data/projects.py.")
 
-    trail_divider()
+    wave_divider()
 
     col_intro, col_skills = st.columns([1, 1.6], gap="large")
     with col_intro:
         html(
             """
+            <p class="section-kicker">Toolkit</p>
             <h2 class="section-title">Skills & Tools</h2>
             <p class="section-intro">Core spatial analysis, data visualization, and research tools used across projects.</p>
             """
@@ -1017,9 +912,9 @@ def page_projects() -> None:
     )
     col_cat, col_q = st.columns([1.6, 1], vertical_alignment="bottom")
     with col_cat:
-        st.segmented_control("Kategori", FILTER_OPTIONS, key="cat", required=True)
+        st.segmented_control("Category", FILTER_OPTIONS, key="cat", required=True)
     with col_q:
-        st.text_input("Cari judul, metode, atau tools", key="q", placeholder="Contoh: QGIS, NDVI, Voronoi")
+        st.text_input("Search title, method, or tools", key="q", placeholder="e.g. QGIS, NDVI, Voronoi")
 
     selected = st.session_state.get("cat") or "Semua"
     query = (st.session_state.get("q") or "").strip().lower()
@@ -1037,14 +932,14 @@ def page_projects() -> None:
             or any(query in t.lower() for t in p["tools"])
         ]
 
-    html(f'<p class="work-index">{len(filtered)} dari {len(PROJECTS)} karya ditampilkan</p>')
+    html(f'<p class="work-index">{len(filtered)} of {len(PROJECTS)} projects shown</p>')
 
     if not filtered:
         empty_state(
             "projects",
-            "Belum ada karya yang cocok",
-            "Coba kata kunci lain, atau tampilkan lagi semua kategori.",
-            button=("Tampilkan semua karya", reset_project_filters),
+            "No matching projects found",
+            "Try another keyword, or reset the category filter.",
+            button=("Show all projects", reset_project_filters),
         )
         return
 
@@ -1067,7 +962,7 @@ def page_map() -> None:
 
     loading = st.empty()
     loading.markdown(
-        '<div class="skeleton-stack" aria-label="Memuat data peta" role="status">'
+        '<div class="skeleton-stack" aria-label="Loading map data" role="status">'
         '<div class="skeleton" style="height:56px"></div>'
         '<div class="skeleton" style="height:320px"></div>'
         "</div>",
@@ -1076,34 +971,34 @@ def page_map() -> None:
     try:
         df_map = load_spatial_data()
         if df_map.empty:
-            raise ValueError("dataset spasial kosong")
+            raise ValueError("spatial dataset is empty")
     except Exception as exc:  # noqa: BLE001
         loading.empty()
-        st.error(f"Data peta gagal dimuat ({exc}). Periksa file dataset lalu muat ulang halaman.")
+        st.error(f"Failed to load map data ({exc}).")
         return
     loading.empty()
 
     col_risk, col_ndvi = st.columns([1.3, 1.2], vertical_alignment="bottom")
     with col_risk:
-        st.multiselect("Kelas risiko", RISK_OPTIONS, key="risk")
+        st.multiselect("Risk class", RISK_OPTIONS, key="risk")
     with col_ndvi:
-        st.slider("Nilai NDVI minimum", 0.0, 0.8, step=0.05, key="ndvi")
+        st.slider("Minimum NDVI", 0.0, 0.8, step=0.05, key="ndvi")
 
     risk = st.session_state.get("risk") or []
     ndvi = st.session_state.get("ndvi", 0.0)
     df = df_map[(df_map["kategori"].isin(risk)) & (df_map["ndvi"] >= ndvi)].copy()
 
     m1, m2, m3 = st.columns(3)
-    m1.metric("Titik terpilih", len(df))
-    m2.metric("Rata-rata indeks risiko", f"{df['indeks_risiko'].mean():.1f}" if not df.empty else "-")
-    m3.metric("Rata-rata NDVI", f"{df['ndvi'].mean():.2f}" if not df.empty else "-")
+    m1.metric("Selected Points", len(df))
+    m2.metric("Mean Risk Index", f"{df['indeks_risiko'].mean():.1f}" if not df.empty else "-")
+    m3.metric("Mean NDVI", f"{df['ndvi'].mean():.2f}" if not df.empty else "-")
 
     if df.empty:
         empty_state(
             "map",
-            "Tidak ada titik yang lolos filter",
-            "Pilih minimal satu kelas risiko atau turunkan nilai NDVI minimum.",
-            button=("Atur ulang filter", reset_map_filters),
+            "No locations match the current filter",
+            "Select at least one risk class or lower the minimum NDVI threshold.",
+            button=("Reset map filters", reset_map_filters),
         )
         return
 
@@ -1112,44 +1007,45 @@ def page_map() -> None:
         for k in ["Rendah", "Sedang", "Tinggi"]
     )
 
-    tab_2d, tab_3d, tab_table = st.tabs(["Peta 2D", "Kolom 3D", "Tabel atribut"])
+    tab_2d, tab_3d, tab_table = st.tabs(["2D Map", "3D Columns", "Attribute Table"])
 
     with tab_2d:
         try:
-            fmap = folium.Map(location=[df["lat"].mean(), df["lon"].mean()], zoom_start=12, tiles="CartoDB Voyager")
+            fmap = folium.Map(location=[df["lat"].mean(), df["lon"].mean()], zoom_start=12, tiles="CartoDB dark_matter")
+            folium.TileLayer("CartoDB Voyager", name="Voyager Light").add_to(fmap)
             folium.TileLayer("OpenStreetMap", name="OpenStreetMap").add_to(fmap)
             for _, row in df.iterrows():
-                color = RISK_COLORS.get(row["kategori"], "#212635")
+                color = RISK_COLORS.get(row["kategori"], "#7BB0F2")
                 popup = (
                     f"<b>{escape(str(row['nama']))}</b><br>"
-                    f"Kelas risiko: {escape(str(row['kategori']))}<br>"
-                    f"Indeks risiko: {row['indeks_risiko']}<br>"
+                    f"Risk class: {escape(str(row['kategori']))}<br>"
+                    f"Risk index: {row['indeks_risiko']}<br>"
                     f"NDVI: {row['ndvi']}"
                 )
                 folium.CircleMarker(
                     location=[row["lat"], row["lon"]],
                     radius=8 + row["indeks_risiko"] / 12,
-                    color="#212635",
-                    weight=1.5,
+                    color="#F3F7FC",
+                    weight=1.2,
                     fill=True,
                     fill_color=color,
-                    fill_opacity=0.8,
+                    fill_opacity=0.85,
                     popup=folium.Popup(popup, max_width=240),
                     tooltip=f"{row['nama']} ({row['kategori']})",
                 ).add_to(fmap)
             folium.LayerControl().add_to(fmap)
             st_folium(fmap, height=460, returned_objects=[], use_container_width=True)
-            html(f'<div class="map-legend" aria-label="Legenda kelas risiko">{legend}</div>')
+            html(f'<div class="map-legend" aria-label="Risk legend">{legend}</div>')
         except Exception as exc:  # noqa: BLE001
-            st.error(f"Peta 2D gagal ditampilkan ({exc}).")
+            st.error(f"Failed to render 2D map ({exc}).")
 
     with tab_3d:
         try:
             def hex_rgba(hex_color: str) -> list[int]:
                 h = hex_color.lstrip("#")
-                return [int(h[i : i + 2], 16) for i in (0, 2, 4)] + [215]
+                return [int(h[i : i + 2], 16) for i in (0, 2, 4)] + [225]
 
-            df["color"] = df["kategori"].map(lambda k: hex_rgba(RISK_COLORS.get(k, "#212635")))
+            df["color"] = df["kategori"].map(lambda k: hex_rgba(RISK_COLORS.get(k, "#7BB0F2")))
             layer = pdk.Layer(
                 "ColumnLayer",
                 data=df,
@@ -1164,26 +1060,26 @@ def page_map() -> None:
                 pdk.Deck(
                     layers=[layer],
                     initial_view_state=pdk.ViewState(latitude=df["lat"].mean(), longitude=df["lon"].mean(), zoom=11.7, pitch=45),
-                    map_style="light",
+                    map_style="dark",
                     tooltip={
-                        "html": "<b>{nama}</b><br/>Kelas risiko: {kategori}<br/>Indeks risiko: {indeks_risiko}<br/>NDVI: {ndvi}",
-                        "style": {"backgroundColor": "#212635", "color": "#FAF8F2"},
+                        "html": "<b>{nama}</b><br/>Risk class: {kategori}<br/>Risk index: {indeks_risiko}<br/>NDVI: {ndvi}",
+                        "style": {"backgroundColor": "#0D1929", "color": "#F3F7FC"},
                     },
                 )
             )
-            html(f'<div class="map-legend" aria-label="Legenda kelas risiko">{legend}</div>')
+            html(f'<div class="map-legend" aria-label="Risk legend">{legend}</div>')
         except Exception as exc:  # noqa: BLE001
-            st.error(f"Peta 3D gagal ditampilkan ({exc}).")
+            st.error(f"Failed to render 3D map ({exc}).")
 
     with tab_table:
         st.dataframe(
             df[["nama", "kategori", "indeks_risiko", "ndvi", "lat", "lon"]].rename(
-                columns={"nama": "Nama", "kategori": "Kelas risiko", "indeks_risiko": "Indeks risiko", "ndvi": "NDVI", "lat": "Lintang", "lon": "Bujur"}
+                columns={"nama": "Name", "kategori": "Risk Class", "indeks_risiko": "Risk Index", "ndvi": "NDVI", "lat": "Latitude", "lon": "Longitude"}
             ),
             hide_index=True,
             column_config={
-                "Lintang": st.column_config.NumberColumn(format="%.4f"),
-                "Bujur": st.column_config.NumberColumn(format="%.4f"),
+                "Latitude": st.column_config.NumberColumn(format="%.4f"),
+                "Longitude": st.column_config.NumberColumn(format="%.4f"),
             },
         )
 
@@ -1252,7 +1148,6 @@ github_link = (
 html(
     f"""
     <footer class="site-footer">
-    {FOOTER_HILLS}
     <p>{escape(PROFILE['name'])} · Built with Streamlit{github_link}</p>
     </footer>
     """
