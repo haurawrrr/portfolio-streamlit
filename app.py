@@ -1,22 +1,18 @@
 """
-Portofolio web Haura Shafiyyah (Streamlit).
-Tema gelap atmosferik terinspirasi A-SPACE dengan latar foto udara pesisir.
+Portofolio web satu halaman (single-page) Haura Shafiyyah (Streamlit).
+Tema gelap atmosferik terinspirasi A-SPACE dengan latar foto udara di area Hero.
 """
 
 import base64
 from html import escape
 from pathlib import Path
 
-import folium
-import pandas as pd
-import pydeck as pdk
 import streamlit as st
-from streamlit_folium import st_folium
+import streamlit.components.v1 as components
 
 from data.projects import (
     PROFILE,
     PROJECTS,
-    SAMPLE_SPATIAL_POINTS,
     SKILLS,
 )
 
@@ -29,10 +25,8 @@ st.set_page_config(
 # ---------------------------------------------------------------------------
 # Konstanta desain & kategori
 # ---------------------------------------------------------------------------
-NAV_PAGES = ["Who I am", "Work I've done", "Off the clock", "Say hello!"]
 TRAIL_ORDER = ["Analisis Spasial", "Lomba", "Research", "Tugas Kuliah"]
 FILTER_OPTIONS = ["Semua", "Analisis Spasial", "Lomba", "Research", "Tugas Kuliah"]
-RISK_OPTIONS = ["Tinggi", "Sedang", "Rendah"]
 
 CATEGORY_STYLE = {
     "Analisis Spasial": {
@@ -60,8 +54,6 @@ CATEGORY_STYLE = {
         "tint": "rgba(148, 179, 209, 0.16)",
     },
 }
-
-RISK_COLORS = {"Rendah": "#5BB98B", "Sedang": "#E5A94C", "Tinggi": "#E0636D"}
 
 
 @st.cache_data(show_spinner=False)
@@ -91,7 +83,6 @@ CSS = """
 :root {
     --bg: #050911;
     --surface: rgba(13, 25, 41, 0.88);
-    --surface-solid: #0D1929;
     --surface-hover: rgba(19, 36, 58, 0.94);
     --line: rgba(104, 160, 230, 0.22);
     --line-strong: rgba(123, 176, 242, 0.45);
@@ -107,11 +98,33 @@ CSS = """
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Latar utama polos gelap #050911; foto udara hanya di area Hero atas halaman Who I am */
+html, [data-testid="stMain"] {
+    scroll-behavior: smooth !important;
+}
+
+/* Latar polos gelap #050911; foto udara hanya di area hero atas (690px) */
 .stApp {
     background-color: var(--bg);
     color: var(--ink);
 }
+[data-testid="stMain"] {
+    position: relative;
+}
+[data-testid="stMain"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 690px;
+    background-image: __BG_LAYER__;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 0;
+}
+
 header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stHeaderActionElements"] { display: none; }
 
@@ -122,61 +135,50 @@ header[data-testid="stHeader"] { background: transparent; }
     padding: 7.25rem 1.75rem 0 1.75rem;
 }
 
+/* Anchor target offset agar tidak tertutup fixed navbar saat smooth scroll */
+.section-anchor {
+    scroll-margin-top: 8.5rem;
+}
+
 /* Aksesibilitas dasar */
 a, button, summary, [role="button"], [role="tab"], [data-baseweb="select"] { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: 0.5; }
-a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus-visible {
+a:focus-visible, button:focus-visible, summary:focus-visible {
     outline: 2px solid var(--accent-bright);
     outline-offset: 2px;
 }
 
 /* Gerak masuk halus */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .rise { animation: rise 420ms var(--ease) backwards; }
-.fade { animation: fade 220ms ease-out backwards; }
 
-/* Bar atas mengambang, FIXED di viewport agar 100% tetap muncul saat di-scroll */
-.st-key-topbar {
-    position: fixed !important;
-    top: 3.1rem !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: min(1164px, calc(100vw - 2.5rem)) !important;
-    z-index: 9999 !important;
+/* Floating fixed pill navbar (smooth scroll anchor links, 100% simetris & tetap muncul saat scroll) */
+nav.floating-nav {
+    position: fixed;
+    top: 3.1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1164px, calc(100vw - 2.5rem));
+    z-index: 9999;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
     background: rgba(9, 17, 29, 0.86);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(123, 176, 242, 0.28);
     border-radius: 999px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
-    padding: 0.55rem 1.6rem !important;
-    margin: 0 !important;
+    padding: 0.6rem 1.65rem;
 }
-.st-key-topbar [data-testid="stHorizontalBlock"] {
-    align-items: center !important;
-    gap: 0.5rem !important;
+.nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none !important;
+    justify-self: start;
 }
-.st-key-topbar [data-testid="stColumn"] > div,
-.st-key-topbar [data-testid="stVerticalBlock"],
-.st-key-topbar [data-testid="stElementContainer"],
-.st-key-topbar [data-testid="stMarkdown"],
-.st-key-topbar [data-testid="stMarkdownContainer"] {
-    margin: 0 !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    gap: 0 !important;
-}
-.st-key-topbar [data-testid="stColumn"],
-.st-key-topbar [data-testid="stMarkdown"],
-.st-key-topbar [data-testid="stMarkdownContainer"] {
-    display: flex !important;
-    align-items: center !important;
-}
-.st-key-topbar [data-testid="stColumn"]:last-child {
-    justify-content: flex-end !important;
-}
-.brand { display: inline-flex; align-items: center; gap: 0.65rem; margin: 0; padding: 0; line-height: 1; }
 .brand-badge {
     width: 34px;
     height: 34px;
@@ -188,85 +190,119 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     justify-content: center;
     flex-shrink: 0;
 }
-.brand-text { display: flex; align-items: center; line-height: 1; }
-.brand-name { font-size: 1.08rem; font-weight: 700; color: var(--ink); letter-spacing: 0.01em; white-space: nowrap; line-height: 1; }
-
-/* Tombol CTA kanan di navbar ramping */
-.st-key-top_btn_karya button {
-    min-height: 38px !important;
-    height: 38px !important;
-    padding: 0.35rem 1.2rem !important;
-    border-radius: 999px !important;
-}
-.st-key-top_btn_karya button p {
-    font-size: 0.875rem !important;
-    line-height: 1 !important;
-}
-
-/* Jangan ubah overflow stMain agar scroll halaman tetap normal */
-[data-testid="stMainBlockContainer"], [data-testid="stVerticalBlock"] {
-    overflow: visible !important;
-}
-
-/* Menu navigasi tengah: 1 baris rapat, satu grup tepat di tengah */
-.st-key-topnav {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 0.25rem !important;
-    width: 100% !important;
-}
-.st-key-topnav > [data-testid="stElementContainer"],
-.st-key-topnav [class*="st-key-nav_"] {
-    width: auto !important;
-    flex: 0 0 auto !important;
-    margin: 0 !important;
-}
-.st-key-topnav .stButton > button {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-    min-height: 38px !important;
-    height: 38px !important;
-    padding: 0.25rem 0.75rem !important;
-    margin: 0 !important;
-    transform: none !important;
-    width: auto !important;
-}
-.st-key-topnav .stButton > button p {
-    font-size: 0.94rem !important;
-    font-weight: 500 !important;
-    color: var(--muted) !important;
-    white-space: nowrap !important;
-    transition: color 180ms ease-out;
-}
-.st-key-topnav .stButton > button:hover {
-    background: transparent !important;
-    box-shadow: none !important;
-    transform: none !important;
-}
-.st-key-topnav .stButton > button:hover p { color: var(--ink) !important; }
-.st-key-topnav [class*="st-key-nav_active_"] button p {
+.brand-name {
+    font-size: 1.08rem;
+    font-weight: 700;
     color: var(--ink) !important;
-    font-weight: 700 !important;
-    text-decoration: underline !important;
-    text-decoration-color: var(--accent-bright) !important;
-    text-decoration-thickness: 2.5px !important;
-    text-underline-offset: 7px !important;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+.nav-links {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.75rem;
+}
+.nav-links a {
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--muted) !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+    padding: 0.35rem 0.15rem;
+    border-bottom: 2px solid transparent;
+    transition: color 180ms ease-out, border-color 180ms ease-out;
+}
+.nav-links a:hover, .nav-links a:focus-visible {
+    color: var(--ink) !important;
+    border-bottom-color: var(--accent-bright);
+}
+.nav-cta-wrap {
+    display: inline-flex;
+    justify-self: end;
+}
+a.nav-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 1.2rem;
+    border-radius: 999px;
+    background: var(--accent);
+    border: 1px solid rgba(123, 176, 242, 0.42);
+    color: #FFFFFF !important;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 6px 18px rgba(84, 137, 206, 0.28);
+    transition: background 180ms ease-out, transform 180ms ease-out, box-shadow 180ms ease-out;
+    white-space: nowrap;
+}
+a.nav-cta:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(104, 160, 230, 0.36);
 }
 
-/* Tombol gaya A-SPACE (biru langit tegas + outline tipis gelap) */
-.stButton > button, .stDownloadButton > button, .stLinkButton > a {
+/* Hero CTA anchor buttons */
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+a.btn-primary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-height: 44px;
+    padding: 0.55rem 1.5rem;
     border-radius: 10px;
-    padding: 0.55rem 1.45rem;
+    background: var(--accent);
+    border: 1px solid rgba(123, 176, 242, 0.4);
+    color: #FFFFFF !important;
+    font-size: 0.94rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 6px 20px rgba(84, 137, 206, 0.28);
+    transition: background 180ms ease-out, transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+a.btn-primary-link:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(104, 160, 230, 0.36);
+}
+a.btn-secondary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.55rem 1.5rem;
+    border-radius: 10px;
+    background: rgba(13, 25, 41, 0.72);
+    border: 1px solid rgba(123, 176, 242, 0.38);
+    color: var(--ink) !important;
+    font-size: 0.94rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: background 180ms ease-out, border-color 180ms ease-out, transform 180ms ease-out;
+}
+a.btn-secondary-link:hover {
+    background: rgba(84, 137, 206, 0.18);
+    border-color: var(--accent-bright);
+    transform: translateY(-1px);
+}
+
+/* Tombol Streamlit (untuk filter kartu kategori & CV) */
+.stButton > button, .stDownloadButton > button, .stLinkButton > a {
+    min-height: 42px;
+    border-radius: 10px;
+    padding: 0.45rem 1.3rem;
     font-weight: 600;
     transition: background 200ms ease-out, box-shadow 200ms ease-out, transform 200ms ease-out, border-color 200ms ease-out;
 }
-.stButton > button p, .stDownloadButton > button p, .stLinkButton > a p { font-weight: 600; font-size: 0.94rem; }
+.stButton > button p, .stDownloadButton > button p, .stLinkButton > a p { font-weight: 600; font-size: 0.92rem; }
 [data-testid="stBaseButton-primary"] {
     background: var(--accent);
     border: 1px solid rgba(123, 176, 242, 0.4);
@@ -277,10 +313,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
 [data-testid="stBaseButton-primary"]:hover {
     background: var(--accent-hover);
     border-color: var(--accent-bright);
-    box-shadow: 0 10px 26px rgba(104, 160, 230, 0.36);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
 }
-[data-testid="stBaseButton-primary"]:active { transform: translateY(0); box-shadow: none; }
 [data-testid="stBaseButton-secondary"], [data-testid="stBaseLinkButton-secondary"] {
     background: rgba(13, 25, 41, 0.72);
     border: 1px solid rgba(123, 176, 242, 0.38);
@@ -292,7 +326,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     border-color: var(--accent-bright);
     transform: translateY(-1px);
 }
-[data-testid="stBaseButton-secondary"]:active, [data-testid="stBaseLinkButton-secondary"]:active { transform: translateY(1px); }
 
 /* Hero */
 .hero-wrap {
@@ -325,7 +358,7 @@ h1.hero-name {
     align-items: center;
     gap: 3.5rem;
     border-top: 1px solid rgba(123, 176, 242, 0.22);
-    margin: 2.25rem 0 2.5rem 0;
+    margin: 2.5rem 0 2.5rem 0;
     padding-top: 1.75rem;
     width: 100%;
 }
@@ -338,7 +371,7 @@ h1.hero-name {
 }
 .hero-stat-label { font-size: 1rem; color: var(--muted); font-weight: 500; }
 
-/* 4 Kartu Kategori di bawah Hero (gaya LEO / HI-SPEED A-SPACE) */
+/* 4 Kartu Kategori di bawah Hero (gaya A-SPACE) */
 [class*="st-key-cat_card_"] {
     background: var(--surface);
     backdrop-filter: blur(10px);
@@ -356,12 +389,7 @@ h1.hero-name {
     border-color: var(--line-strong);
     background: var(--surface-hover);
 }
-.cat-card-icon {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 0.9rem;
-}
+.cat-card-icon { display: flex; justify-content: center; align-items: center; margin-bottom: 0.9rem; }
 .cat-card-title {
     font-size: 1.02rem;
     font-weight: 700;
@@ -377,54 +405,27 @@ h1.hero-name {
     color: var(--accent-bright);
     margin: 0 0 0.25rem 0;
 }
-.cat-card-sub {
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin: 0 0 1rem 0;
-}
-[class*="st-key-cat_card_"] .stButton {
-    display: flex;
-    justify-content: center;
-}
-[class*="st-key-cat_card_"] .stButton > button {
-    min-height: 36px;
-    padding: 0.3rem 1.1rem;
-    font-size: 0.84rem;
-}
+.cat-card-sub { font-size: 0.85rem; color: var(--muted); margin: 0 0 1rem 0; }
+[class*="st-key-cat_card_"] .stButton { display: flex; justify-content: center; }
+[class*="st-key-cat_card_"] .stButton > button { min-height: 36px; padding: 0.3rem 1.1rem; }
 [class*="st-key-cat_card_"] .stButton > button p { font-size: 0.84rem; }
 
 /* Pemisah gelombang halus A-SPACE yang mengalir mulus */
 .wave-divider {
-    margin: clamp(2.5rem, 5vw, 4.25rem) 0;
+    margin: clamp(2.75rem, 5.5vw, 4.5rem) 0;
     overflow: hidden;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
 }
 .wave-divider svg { display: block; width: 100%; height: 54px; overflow: visible; }
-@keyframes waveLeft {
-    from { transform: translateX(0); }
-    to { transform: translateX(-1200px); }
-}
-@keyframes waveRight {
-    from { transform: translateX(-1200px); }
-    to { transform: translateX(0); }
-}
+@keyframes waveLeft { from { transform: translateX(0); } to { transform: translateX(-1200px); } }
+@keyframes waveRight { from { transform: translateX(-1200px); } to { transform: translateX(0); } }
 .wave-track-1 { animation: waveLeft 11s linear infinite; will-change: transform; }
 .wave-track-2 { animation: waveRight 16s linear infinite; will-change: transform; }
 .wave-track-3 { animation: waveLeft 21s linear infinite; will-change: transform; }
 .trail-connector { width: 0; height: 32px; margin: 0.35rem auto; border-left: 2px dotted rgba(123, 176, 242, 0.35); }
 
-/* Judul halaman & seksi */
-h1.page-title {
-    font-size: 2.3rem !important;
-    font-weight: 700 !important;
-    line-height: 1.15 !important;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-    margin: 1.25rem 0 0.5rem 0 !important;
-    padding: 0 !important;
-}
-.page-lead { font-size: 1.05rem; line-height: 1.65; max-width: 64ch; color: var(--muted); margin: 0 0 1.25rem 0; }
+/* Judul seksi */
 .section-kicker {
     font-family: var(--mono);
     font-size: 0.78rem;
@@ -434,24 +435,14 @@ h1.page-title {
     margin: 0 0 0.35rem 0;
 }
 h2.section-title {
-    font-size: 1.65rem !important;
+    font-size: 2rem !important;
     font-weight: 700 !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
     color: var(--ink);
     margin: 0 0 0.45rem 0 !important;
     padding: 0 !important;
 }
-.section-intro { color: var(--muted); max-width: 58ch; line-height: 1.6; margin: 0 0 1.35rem 0; }
-.sample-note {
-    font-size: 0.875rem;
-    color: var(--ink);
-    background: rgba(84, 137, 206, 0.14);
-    border: 1px solid rgba(123, 176, 242, 0.25);
-    border-radius: var(--r-sm);
-    padding: 0.65rem 0.95rem;
-    margin: 0 0 1.25rem 0;
-    max-width: 72ch;
-}
+.section-intro { color: var(--muted); max-width: 62ch; font-size: 1.02rem; line-height: 1.65; margin: 0 0 1.4rem 0; }
 
 /* Kartu karya zig-zag gelap */
 [class*="st-key-proj_"] {
@@ -463,7 +454,6 @@ h2.section-title {
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     padding: 1.4rem 1.6rem;
     transition: border-color 200ms ease-out, transform 200ms ease-out;
-    animation: rise 420ms var(--ease) backwards;
 }
 [class*="st-key-proj_"]:hover { border-color: var(--line-strong); transform: translateY(-2px); }
 .work-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.75rem; margin-bottom: 0.65rem; }
@@ -480,7 +470,7 @@ h2.section-title {
 }
 .cat-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--chip-dot); flex-shrink: 0; }
 .work-title {
-    font-size: 1.45rem !important;
+    font-size: 1.4rem !important;
     font-weight: 700 !important;
     line-height: 1.28 !important;
     margin: 0 0 0.55rem 0 !important;
@@ -513,49 +503,6 @@ h2.section-title {
 .skill-group:last-child { border-bottom: none; }
 .skill-group-title { font-weight: 700; color: var(--ink); margin-bottom: 0.5rem; }
 
-/* Metrik halaman peta */
-[data-testid="stMetric"] {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--r-sm);
-    padding: 0.95rem 1.15rem;
-}
-[data-testid="stMetricLabel"] p { font-size: 0.875rem; font-weight: 500; color: var(--muted); }
-[data-testid="stMetricValue"] { font-family: var(--mono); font-size: 1.65rem; color: var(--accent-bright); }
-
-/* Legenda peta */
-.map-legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.875rem; font-weight: 500; color: var(--muted); margin: 0.65rem 0 0 0; }
-.legend-item { display: inline-flex; align-items: center; gap: 0.45rem; }
-.legend-dot { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.7); }
-
-/* Skeleton loading */
-.skeleton-stack { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
-.skeleton { position: relative; overflow: hidden; background: rgba(13, 25, 41, 0.85); border-radius: var(--r-sm); }
-.skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(123, 176, 242, 0.15), transparent);
-    animation: shimmer 1.2s ease-in-out infinite;
-}
-@keyframes shimmer { to { transform: translateX(100%); } }
-
-/* Empty state */
-[class*="st-key-empty_"] {
-    align-items: center;
-    text-align: center;
-    background: var(--surface);
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--r-md);
-    padding: 2rem 1.5rem;
-    animation: rise 420ms var(--ease) backwards;
-}
-[class*="st-key-empty_"] .stButton, [class*="st-key-empty_"] .stLinkButton { display: flex; justify-content: center; }
-.empty-icon svg { width: 76px; height: 76px; margin: 0 auto; display: block; }
-h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; color: var(--ink); margin: 0.6rem 0 0.3rem 0 !important; padding: 0 !important; }
-.empty-body { color: var(--muted); max-width: 48ch; margin: 0 auto 0.65rem auto; line-height: 1.6; }
-
 /* Kartu Off the clock */
 [class*="st-key-off_card_"] {
     background: var(--surface);
@@ -565,7 +512,6 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; col
     border-radius: var(--r-sm);
     padding: 1.45rem 1.5rem;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-    animation: rise 420ms var(--ease) backwards;
 }
 .off-card-kicker {
     font-family: var(--mono);
@@ -575,18 +521,22 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; col
     color: var(--accent-bright);
     margin: 0 0 0.4rem 0;
 }
-.off-card-title {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--ink);
-    margin: 0 0 0.5rem 0;
+.off-card-title { font-size: 1.2rem; font-weight: 700; color: var(--ink); margin: 0 0 0.5rem 0; }
+.off-card-body { font-size: 0.95rem; line-height: 1.65; color: var(--muted); margin: 0; }
+
+/* Empty state */
+[class*="st-key-empty_"] {
+    align-items: center;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-md);
+    padding: 2rem 1.5rem;
 }
-.off-card-body {
-    font-size: 0.95rem;
-    line-height: 1.65;
-    color: var(--muted);
-    margin: 0;
-}
+[class*="st-key-empty_"] .stButton, [class*="st-key-empty_"] .stLinkButton { display: flex; justify-content: center; }
+.empty-icon svg { width: 72px; height: 72px; margin: 0 auto; display: block; }
+h3.empty-title { font-size: 1.2rem !important; font-weight: 700 !important; color: var(--ink); margin: 0.6rem 0 0.3rem 0 !important; padding: 0 !important; }
+.empty-body { color: var(--muted); max-width: 48ch; margin: 0 auto 0.65rem auto; line-height: 1.6; }
 
 /* Kontak */
 .contact-list { list-style: none; padding: 0; margin: 0 0 1rem 0; }
@@ -596,36 +546,46 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; col
 .contact-missing { color: var(--muted); font-size: 0.9rem; }
 
 /* Footer */
-.site-footer { margin-top: clamp(3.5rem, 7vw, 6rem); border-top: 1px solid rgba(104, 160, 230, 0.18); padding: 1.75rem 0 2.25rem 0; }
+.site-footer { margin-top: clamp(3.5rem, 7vw, 5.5rem); border-top: 1px solid rgba(104, 160, 230, 0.18); padding: 1.75rem 0 2.25rem 0; }
 .site-footer p { text-align: center; font-size: 0.875rem; color: var(--muted); margin: 0; }
 .site-footer a { color: var(--accent-bright); font-weight: 600; text-underline-offset: 3px; }
 
 /* Mobile */
-@media (max-width: 768px) {
-    .block-container, [data-testid="stMainBlockContainer"] { padding: 0.5rem 1rem 0 1rem; }
+@media (max-width: 820px) {
+    .block-container, [data-testid="stMainBlockContainer"] { padding: 1rem 1rem 0 1rem; }
+    nav.floating-nav {
+        position: sticky;
+        top: 3rem;
+        left: auto;
+        transform: none;
+        width: 100%;
+        grid-template-columns: 1fr auto;
+        border-radius: 20px;
+        padding: 0.65rem 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .nav-links {
+        grid-column: 1 / -1;
+        order: 3;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        padding-top: 0.35rem;
+        border-top: 1px solid rgba(123, 176, 242, 0.15);
+    }
     [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: 1rem; }
     [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
         width: 100% !important;
         flex: 1 1 100% !important;
         min-width: 100% !important;
     }
-    .st-key-topbar {
-        position: static !important;
-        left: auto !important;
-        top: auto !important;
-        transform: none !important;
-        width: 100% !important;
-        border-radius: 22px;
-        margin: 0.75rem 0 1.25rem 0 !important;
-        padding: 0.75rem 1.15rem !important;
-    }
-    .st-key-topnav { flex-wrap: wrap !important; justify-content: flex-start !important; }
-    .hero-wrap { padding: 1rem 0 0.5rem 0; }
+    .hero-wrap { padding: 0.75rem 0 0.5rem 0; }
     .hero-stats { gap: 1.75rem; }
     [class*="st-key-proj_"] { padding: 1.1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html, [data-testid="stMain"] { scroll-behavior: auto !important; }
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
@@ -634,13 +594,13 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; col
     }
 }
 </style>
-"""
+""".replace("__BG_LAYER__", BG_LAYER)
 
 st.markdown(CSS, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
-# Helper & Ikon Line-Art A-SPACE
+# Helper & Ikon Line-Art
 # ---------------------------------------------------------------------------
 def html(block: str) -> None:
     cleaned = "\n".join(line.strip() for line in block.splitlines() if line.strip())
@@ -757,20 +717,17 @@ EMPTY_ICON = """
 
 
 # ---------------------------------------------------------------------------
-# State & callback navigasi
+# State & callback filter
 # ---------------------------------------------------------------------------
-st.session_state.setdefault("nav", "Who I am")
 st.session_state.setdefault("cat", "Semua")
 st.session_state.setdefault("q", "")
-st.session_state.setdefault("risk", list(RISK_OPTIONS))
-st.session_state.setdefault("ndvi", 0.0)
+st.session_state.setdefault("scroll_target", "")
 
 
-def go_to(page: str, category: str | None = None) -> None:
-    st.session_state.nav = page
-    if category is not None:
-        st.session_state.cat = category
-        st.session_state.q = ""
+def filter_and_scroll(category: str) -> None:
+    st.session_state.cat = category
+    st.session_state.q = ""
+    st.session_state.scroll_target = "work"
 
 
 def reset_project_filters() -> None:
@@ -778,19 +735,6 @@ def reset_project_filters() -> None:
     st.session_state.q = ""
 
 
-def reset_map_filters() -> None:
-    st.session_state.risk = list(RISK_OPTIONS)
-    st.session_state.ndvi = 0.0
-
-
-@st.cache_data(show_spinner=False)
-def load_spatial_data() -> pd.DataFrame:
-    return pd.DataFrame(SAMPLE_SPATIAL_POINTS)
-
-
-# ---------------------------------------------------------------------------
-# Komponen
-# ---------------------------------------------------------------------------
 def empty_state(key: str, title: str, body: str, button: tuple[str, object] | None = None, link: tuple[str, str] | None = None) -> None:
     with st.container(key=f"empty_{key}"):
         html(f'{EMPTY_ICON}<h3 class="empty-title">{escape(title)}</h3><p class="empty-body">{escape(body)}</p>')
@@ -802,15 +746,15 @@ def empty_state(key: str, title: str, body: str, button: tuple[str, object] | No
             st.link_button(label, url)
 
 
-def project_card(proj: dict, position: int, heading: str = "h2", show_details: bool = True) -> None:
+def project_card(proj: dict, position: int) -> None:
     uid = proj["id"].replace("-", "_")
     vignette_first = position % 2 == 0
-    with st.container(key=f"proj_{uid}_{heading}"):
+    with st.container(key=f"proj_{uid}"):
         spec = [1, 1.5] if vignette_first else [1.5, 1]
         cols = st.columns(spec, gap="large", vertical_alignment="center")
         vis_col, text_col = (cols[0], cols[1]) if vignette_first else (cols[1], cols[0])
         with vis_col:
-            html(vignette_svg(proj["category"], f"{uid}_{heading}"))
+            html(vignette_svg(proj["category"], uid))
         with text_col:
             html(
                 f"""
@@ -819,101 +763,67 @@ def project_card(proj: dict, position: int, heading: str = "h2", show_details: b
                 {category_chip(proj['category'])}
                 <span class="work-index">{escape(proj['role'])}</span>
                 </div>
-                <{heading} class="work-title">{escape(proj['title'])}</{heading}>
+                <h3 class="work-title">{escape(proj['title'])}</h3>
                 <p class="work-summary">{escape(proj['summary'])}</p>
                 {tool_tags(proj['tools'])}
                 """
             )
-            if show_details:
-                with st.expander("Details: problem, method, and results"):
-                    st.markdown("**Background**")
-                    st.write(proj["problem"])
-                    st.markdown("**Method & Data**")
-                    st.write(proj["method"])
-                    st.markdown("**Results & Impact**")
-                    st.write(proj["result"])
-                    if proj["link_url"]:
-                        st.link_button(proj["link_label"], proj["link_url"])
-                    else:
-                        st.caption("Attachment link not added yet.")
+            with st.expander("Details: problem, method, and results"):
+                st.markdown("**Background**")
+                st.write(proj["problem"])
+                st.markdown("**Method & Data**")
+                st.write(proj["method"])
+                st.markdown("**Results & Impact**")
+                st.write(proj["result"])
+                if proj["link_url"]:
+                    st.link_button(proj["link_label"], proj["link_url"])
+                else:
+                    st.caption("Attachment link not added yet.")
 
 
 # ---------------------------------------------------------------------------
-# Bar atas (Floating sticky pill navbar)
+# Fixed Floating Pill Navbar (smooth-scroll anchor links)
 # ---------------------------------------------------------------------------
-current_page = st.session_state.get("nav", "Who I am")
-with st.container(key="topbar"):
-    col_brand, col_nav, col_actions = st.columns([1.0, 2.6, 0.9], vertical_alignment="center")
-    with col_brand:
-        html(
-            f"""
-            <div class="brand">
+html(
+    f"""
+    <nav class="floating-nav" aria-label="Main navigation">
+        <a class="nav-brand" href="#who-i-am">
             {brand_badge_svg()}
-            <div class="brand-text">
             <span class="brand-name">{escape(PROFILE['name'])}</span>
-            </div>
-            </div>
-            """
-        )
-    with col_nav:
-        with st.container(key="topnav", horizontal=True, horizontal_alignment="center", vertical_alignment="center", gap="small", wrap=False):
-            for i, page_name in enumerate(NAV_PAGES):
-                is_active = current_page == page_name
-                btn_key = f"nav_active_{i}" if is_active else f"nav_item_{i}"
-                st.button(page_name, key=btn_key, type="tertiary", width="content", on_click=go_to, args=(page_name,))
-    with col_actions:
-        with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center"):
-            st.button("View Work", key="top_btn_karya", type="primary", on_click=go_to, args=("Work I've done", "Semua"))
+        </a>
+        <div class="nav-links">
+            <a href="#who-i-am">Who I am</a>
+            <a href="#work">Work I've done</a>
+            <a href="#off-the-clock">Off the clock</a>
+            <a href="#say-hello">Say hello!</a>
+        </div>
+        <div class="nav-cta-wrap">
+            <a class="nav-cta" href="#work">View Work</a>
+        </div>
+    </nav>
+    """
+)
 
 
 # ---------------------------------------------------------------------------
-# Halaman
+# SEKSI 1: WHO I AM (Hero + Stats + 4 Kartu Kategori + Skills)
 # ---------------------------------------------------------------------------
-def page_home() -> None:
-    st.markdown(
-        f"""
-        <style>
-        [data-testid="stMain"] {{
-            position: relative;
-        }}
-        [data-testid="stMain"]::before {{
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 690px;
-            background-image: {BG_LAYER};
-            background-size: cover;
-            background-position: center center;
-            background-repeat: no-repeat;
-            pointer-events: none;
-            z-index: 0;
-        }}
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-    counts = category_counts()
-    total_projects = len(PROJECTS)
-    total_categories = len(CATEGORY_STYLE)
-    total_tools = sum(len(items) for items in SKILLS.values())
+counts = category_counts()
+total_projects = len(PROJECTS)
+total_categories = len(CATEGORY_STYLE)
+total_tools = sum(len(items) for items in SKILLS.values())
 
-    # Hero kiri di atas background foto udara (kanan dibiarkan lega agar foto terlihat)
-    html(
-        f"""
+html(
+    f"""
+    <section id="who-i-am" class="section-anchor">
         <div class="hero-wrap rise">
             <h1 class="hero-name">Cities and mobility,<br><span class="hero-accent">mapped</span><br>with data</h1>
             <p class="hero-bio">{escape(PROFILE['bio'])}</p>
+            <div class="hero-actions">
+                <a class="btn-primary-link" href="#work">Explore my work</a>
+                <a class="btn-secondary-link" href="#say-hello">Say hello!</a>
+            </div>
         </div>
-        """
-    )
-    with st.container(horizontal=True, gap="small"):
-        st.button("Explore my work", key="cta_karya", type="primary", on_click=go_to, args=("Work I've done",))
-        st.button("Say hello!", key="cta_hello", on_click=go_to, args=("Say hello!",))
-
-    html(
-        f"""
         <div class="hero-stats rise">
             <div class="hero-stat">
                 <span class="hero-stat-num">{total_projects}</span>
@@ -928,347 +838,199 @@ def page_home() -> None:
                 <span class="hero-stat-label">Tools & Skills</span>
             </div>
         </div>
-        """
-    )
+    </section>
+    """
+)
 
-    # Baris kartu kategori di bawah Hero (gaya A-SPACE LEO / HI-SPEED)
-    card_cols = st.columns(len(TRAIL_ORDER), gap="medium")
-    for col, cat in zip(card_cols, TRAIL_ORDER):
-        meta = CATEGORY_STYLE[cat]
-        count = counts.get(cat, 0)
-        unit = "Entry" if count == 1 else "Entries"
-        with col:
-            with st.container(key=f"cat_card_{meta['slug']}"):
-                html(
-                    f"""
-                    <div class="cat-card-icon">{CATEGORY_LINE_ICONS[cat]}</div>
-                    <div class="cat-card-title">{escape(cat)}</div>
-                    <div class="cat-card-count">{count} {unit}</div>
-                    <div class="cat-card-sub">{escape(meta['subtitle'])}</div>
-                    """
-                )
-                st.button(
-                    "Explore",
-                    key=f"stop_{meta['slug']}",
-                    on_click=go_to,
-                    args=("Work I've done", cat),
-                )
+# 4 Kartu Kategori di bawah Hero (klik langsung memfilter & scroll ke Work I've done)
+card_cols = st.columns(len(TRAIL_ORDER), gap="medium")
+for col, cat in zip(card_cols, TRAIL_ORDER):
+    meta = CATEGORY_STYLE[cat]
+    count = counts.get(cat, 0)
+    unit = "Entry" if count == 1 else "Entries"
+    with col:
+        with st.container(key=f"cat_card_{meta['slug']}"):
+            html(
+                f"""
+                <div class="cat-card-icon">{CATEGORY_LINE_ICONS[cat]}</div>
+                <div class="cat-card-title">{escape(cat)}</div>
+                <div class="cat-card-count">{count} {unit}</div>
+                <div class="cat-card-sub">{escape(meta['subtitle'])}</div>
+                """
+            )
+            st.button(
+                "Explore",
+                key=f"stop_{meta['slug']}",
+                on_click=filter_and_scroll,
+                args=(cat,),
+            )
 
-    wave_divider()
+wave_divider()
 
+col_intro, col_skills = st.columns([1, 1.6], gap="large")
+with col_intro:
     html(
         """
-        <div class="rise">
-        <p class="section-kicker">Featured Work</p>
-        <h2 class="section-title">Selected Highlight</h2>
-        <p class="section-intro">A starting point from the spatial analysis and mobility work log.</p>
-        </div>
+        <p class="section-kicker">Toolkit</p>
+        <h2 class="section-title">Skills & Tools</h2>
+        <p class="section-intro">Core spatial analysis, data visualization, and research tools used across projects.</p>
         """
     )
-    featured = next((p for p in PROJECTS if p.get("featured")), PROJECTS[0] if PROJECTS else None)
-    if featured:
-        project_card(featured, 0, heading="h3", show_details=False)
-        with st.container(horizontal=True, horizontal_alignment="right"):
-            st.button("View All Work", key="see_all", type="primary", on_click=go_to, args=("Work I've done", "Semua"))
-    else:
-        empty_state("featured", "No projects yet", "Add your first project in data/projects.py.")
-
-    wave_divider()
-
-    col_intro, col_skills = st.columns([1, 1.6], gap="large")
-    with col_intro:
-        html(
-            """
-            <p class="section-kicker">Toolkit</p>
-            <h2 class="section-title">Skills & Tools</h2>
-            <p class="section-intro">Core spatial analysis, data visualization, and research tools used across projects.</p>
-            """
-        )
-    with col_skills:
-        groups = "".join(
-            f'<div class="skill-group"><div class="skill-group-title">{escape(name)}</div>{tool_tags(items)}</div>'
-            for name, items in SKILLS.items()
-        )
-        html(f'<div class="rise">{groups}</div>')
-
-
-def page_projects() -> None:
-    html(
-        """
-        <div class="fade">
-        <h1 class="page-title">Work I've done</h1>
-        <p class="page-lead">Coursework, competitions, and research, grouped by category.</p>
-        </div>
-        """
+with col_skills:
+    groups = "".join(
+        f'<div class="skill-group"><div class="skill-group-title">{escape(name)}</div>{tool_tags(items)}</div>'
+        for name, items in SKILLS.items()
     )
-    col_cat, col_q = st.columns([1.6, 1], vertical_alignment="bottom")
-    with col_cat:
-        st.segmented_control("Category", FILTER_OPTIONS, key="cat", required=True)
-    with col_q:
-        st.text_input("Search title, method, or tools", key="q", placeholder="e.g. QGIS, NDVI, Voronoi")
+    html(f'<div class="rise">{groups}</div>')
 
-    selected = st.session_state.get("cat") or "Semua"
-    query = (st.session_state.get("q") or "").strip().lower()
 
-    filtered = PROJECTS
-    if selected != "Semua":
-        filtered = [p for p in filtered if p["category"] == selected]
-    if query:
-        filtered = [
-            p
-            for p in filtered
-            if query in p["title"].lower()
-            or query in p["summary"].lower()
-            or query in p["method"].lower()
-            or any(query in t.lower() for t in p["tools"])
-        ]
+# ---------------------------------------------------------------------------
+# SEKSI 2: WORK I'VE DONE
+# ---------------------------------------------------------------------------
+wave_divider()
 
-    html(f'<p class="work-index">{len(filtered)} of {len(PROJECTS)} projects shown</p>')
+html(
+    """
+    <section id="work" class="section-anchor">
+        <p class="section-kicker">Portfolio</p>
+        <h2 class="section-title">Work I've done</h2>
+        <p class="section-intro">Coursework, competitions, and research, grouped by category.</p>
+    </section>
+    """
+)
 
-    if not filtered:
-        empty_state(
-            "projects",
-            "No matching projects found",
-            "Try another keyword, or reset the category filter.",
-            button=("Show all projects", reset_project_filters),
-        )
-        return
+col_cat, col_q = st.columns([1.6, 1], vertical_alignment="bottom")
+with col_cat:
+    st.segmented_control("Category", FILTER_OPTIONS, key="cat", required=True)
+with col_q:
+    st.text_input("Search title, method, or tools", key="q", placeholder="e.g. QGIS, NDVI, Voronoi")
 
+selected = st.session_state.get("cat") or "Semua"
+query = (st.session_state.get("q") or "").strip().lower()
+
+filtered = PROJECTS
+if selected != "Semua":
+    filtered = [p for p in filtered if p["category"] == selected]
+if query:
+    filtered = [
+        p
+        for p in filtered
+        if query in p["title"].lower()
+        or query in p["summary"].lower()
+        or query in p["method"].lower()
+        or any(query in t.lower() for t in p["tools"])
+    ]
+
+html(f'<p class="work-index">{len(filtered)} of {len(PROJECTS)} projects shown</p>')
+
+if not filtered:
+    empty_state(
+        "projects",
+        "No matching projects found",
+        "Try another keyword, or reset the category filter.",
+        button=("Show all projects", reset_project_filters),
+    )
+else:
     for i, proj in enumerate(filtered):
         if i > 0:
             html('<div class="trail-connector" aria-hidden="true"></div>')
-        project_card(proj, i, heading="h2")
+        project_card(proj, i)
 
 
-def page_map() -> None:
-    html(
-        """
-        <div class="fade">
-        <h1 class="page-title">Interactive Map</h1>
-        <p class="page-lead">Each project is pinned to its study location.</p>
-        <p class="sample-note">Sample coordinates: placeholder points shown as a demo before replacing with your study area locations.</p>
-        </div>
-        """
-    )
+# ---------------------------------------------------------------------------
+# SEKSI 3: OFF THE CLOCK
+# ---------------------------------------------------------------------------
+wave_divider()
 
-    loading = st.empty()
-    loading.markdown(
-        '<div class="skeleton-stack" aria-label="Loading map data" role="status">'
-        '<div class="skeleton" style="height:56px"></div>'
-        '<div class="skeleton" style="height:320px"></div>'
-        "</div>",
-        unsafe_allow_html=True,
-    )
-    try:
-        df_map = load_spatial_data()
-        if df_map.empty:
-            raise ValueError("spatial dataset is empty")
-    except Exception as exc:  # noqa: BLE001
-        loading.empty()
-        st.error(f"Failed to load map data ({exc}).")
-        return
-    loading.empty()
+html(
+    """
+    <section id="off-the-clock" class="section-anchor">
+        <p class="section-kicker">Personal</p>
+        <h2 class="section-title">Off the clock</h2>
+        <p class="section-intro">Things I enjoy, notice, and spend time on outside maps, transport data, and studio deadlines.</p>
+    </section>
+    """
+)
 
-    col_risk, col_ndvi = st.columns([1.3, 1.2], vertical_alignment="bottom")
-    with col_risk:
-        st.multiselect("Risk class", RISK_OPTIONS, key="risk")
-    with col_ndvi:
-        st.slider("Minimum NDVI", 0.0, 0.8, step=0.05, key="ndvi")
-
-    risk = st.session_state.get("risk") or []
-    ndvi = st.session_state.get("ndvi", 0.0)
-    df = df_map[(df_map["kategori"].isin(risk)) & (df_map["ndvi"] >= ndvi)].copy()
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Selected Points", len(df))
-    m2.metric("Mean Risk Index", f"{df['indeks_risiko'].mean():.1f}" if not df.empty else "-")
-    m3.metric("Mean NDVI", f"{df['ndvi'].mean():.2f}" if not df.empty else "-")
-
-    if df.empty:
-        empty_state(
-            "map",
-            "No locations match the current filter",
-            "Select at least one risk class or lower the minimum NDVI threshold.",
-            button=("Reset map filters", reset_map_filters),
+oc1, oc2, oc3 = st.columns(3, gap="medium")
+with oc1:
+    with st.container(key="off_card_1"):
+        html(
+            """
+            <p class="off-card-kicker">01 · Interests</p>
+            <h3 class="off-card-title">Beyond the Desk</h3>
+            <p class="off-card-body">Space for your personal hobbies, creative outlets, sports, music, or books you are currently into.</p>
+            """
         )
-        return
-
-    legend = "".join(
-        f'<span class="legend-item"><span class="legend-dot" style="background:{RISK_COLORS[k]}"></span>{k}</span>'
-        for k in ["Rendah", "Sedang", "Tinggi"]
-    )
-
-    tab_2d, tab_3d, tab_table = st.tabs(["2D Map", "3D Columns", "Attribute Table"])
-
-    with tab_2d:
-        try:
-            fmap = folium.Map(location=[df["lat"].mean(), df["lon"].mean()], zoom_start=12, tiles="CartoDB dark_matter")
-            folium.TileLayer("CartoDB Voyager", name="Voyager Light").add_to(fmap)
-            folium.TileLayer("OpenStreetMap", name="OpenStreetMap").add_to(fmap)
-            for _, row in df.iterrows():
-                color = RISK_COLORS.get(row["kategori"], "#7BB0F2")
-                popup = (
-                    f"<b>{escape(str(row['nama']))}</b><br>"
-                    f"Risk class: {escape(str(row['kategori']))}<br>"
-                    f"Risk index: {row['indeks_risiko']}<br>"
-                    f"NDVI: {row['ndvi']}"
-                )
-                folium.CircleMarker(
-                    location=[row["lat"], row["lon"]],
-                    radius=8 + row["indeks_risiko"] / 12,
-                    color="#F3F7FC",
-                    weight=1.2,
-                    fill=True,
-                    fill_color=color,
-                    fill_opacity=0.85,
-                    popup=folium.Popup(popup, max_width=240),
-                    tooltip=f"{row['nama']} ({row['kategori']})",
-                ).add_to(fmap)
-            folium.LayerControl().add_to(fmap)
-            st_folium(fmap, height=460, returned_objects=[], use_container_width=True)
-            html(f'<div class="map-legend" aria-label="Risk legend">{legend}</div>')
-        except Exception as exc:  # noqa: BLE001
-            st.error(f"Failed to render 2D map ({exc}).")
-
-    with tab_3d:
-        try:
-            def hex_rgba(hex_color: str) -> list[int]:
-                h = hex_color.lstrip("#")
-                return [int(h[i : i + 2], 16) for i in (0, 2, 4)] + [225]
-
-            df["color"] = df["kategori"].map(lambda k: hex_rgba(RISK_COLORS.get(k, "#7BB0F2")))
-            layer = pdk.Layer(
-                "ColumnLayer",
-                data=df,
-                get_position="[lon, lat]",
-                get_elevation="indeks_risiko * 25",
-                radius=450,
-                get_fill_color="color",
-                pickable=True,
-                auto_highlight=True,
-            )
-            st.pydeck_chart(
-                pdk.Deck(
-                    layers=[layer],
-                    initial_view_state=pdk.ViewState(latitude=df["lat"].mean(), longitude=df["lon"].mean(), zoom=11.7, pitch=45),
-                    map_style="dark",
-                    tooltip={
-                        "html": "<b>{nama}</b><br/>Risk class: {kategori}<br/>Risk index: {indeks_risiko}<br/>NDVI: {ndvi}",
-                        "style": {"backgroundColor": "#0D1929", "color": "#F3F7FC"},
-                    },
-                )
-            )
-            html(f'<div class="map-legend" aria-label="Risk legend">{legend}</div>')
-        except Exception as exc:  # noqa: BLE001
-            st.error(f"Failed to render 3D map ({exc}).")
-
-    with tab_table:
-        st.dataframe(
-            df[["nama", "kategori", "indeks_risiko", "ndvi", "lat", "lon"]].rename(
-                columns={"nama": "Name", "kategori": "Risk Class", "indeks_risiko": "Risk Index", "ndvi": "NDVI", "lat": "Latitude", "lon": "Longitude"}
-            ),
-            hide_index=True,
-            column_config={
-                "Latitude": st.column_config.NumberColumn(format="%.4f"),
-                "Longitude": st.column_config.NumberColumn(format="%.4f"),
-            },
+with oc2:
+    with st.container(key="off_card_2"):
+        html(
+            """
+            <p class="off-card-kicker">02 · Places</p>
+            <h3 class="off-card-title">Favorite Spots & Walks</h3>
+            <p class="off-card-body">Space for favorite cities, transit rides, coffee spots, or places you love observing on foot.</p>
+            """
         )
-
-
-def page_off_the_clock() -> None:
-    html(
-        """
-        <div class="fade">
-        <h1 class="page-title">Off the clock</h1>
-        <p class="page-lead">Things I enjoy, notice, and spend time on outside maps, transport data, and studio deadlines.</p>
-        </div>
-        """
-    )
-
-    c1, c2 = st.columns(2, gap="large")
-    with c1:
-        with st.container(key="off_card_1"):
-            html(
-                """
-                <p class="off-card-kicker">01 · Interests</p>
-                <h2 class="off-card-title">Beyond the Desk</h2>
-                <p class="off-card-body">Space for your personal hobbies, creative outlets, sports, music, or books you are currently into.</p>
-                """
-            )
-    with c2:
-        with st.container(key="off_card_2"):
-            html(
-                """
-                <p class="off-card-kicker">02 · Places</p>
-                <h2 class="off-card-title">Favorite Spots & Walks</h2>
-                <p class="off-card-body">Space for favorite cities, transit rides, coffee spots, or places you love observing on foot.</p>
-                """
-            )
-
-    wave_divider()
-
+with oc3:
     with st.container(key="off_card_3"):
         html(
             """
             <p class="off-card-kicker">03 · Moments</p>
-            <h2 class="off-card-title">Photo Journal / Notes</h2>
-            <p class="off-card-body">Ready for a photo gallery, short reflections, or organizations & volunteering stories you want to share here.</p>
+            <h3 class="off-card-title">Photo Journal / Notes</h3>
+            <p class="off-card-body">Ready for a photo gallery, short reflections, or volunteering stories you want to share here.</p>
             """
         )
 
 
-def page_contact() -> None:
-    html(
-        """
-        <div class="fade">
-        <h1 class="page-title">Say hello!</h1>
-        <p class="page-lead">Have a project or collaboration in mind? Get in touch through this page or download the CV.</p>
-        </div>
-        """
+# ---------------------------------------------------------------------------
+# SEKSI 4: SAY HELLO!
+# ---------------------------------------------------------------------------
+wave_divider()
+
+html(
+    """
+    <section id="say-hello" class="section-anchor">
+        <p class="section-kicker">Get in Touch</p>
+        <h2 class="section-title">Say hello!</h2>
+        <p class="section-intro">Have a project or collaboration in mind? Get in touch through this page or download the CV.</p>
+    </section>
+    """
+)
+
+col_contact, col_cv = st.columns([1, 1], gap="large")
+with col_contact:
+    html('<h3 class="work-title" style="font-size:1.25rem !important;">Contact Channels</h3>')
+    channels = [
+        ("Email", f"mailto:{PROFILE['email']}" if PROFILE["email"] else "", PROFILE["email"]),
+        ("LinkedIn", PROFILE["linkedin"], PROFILE["linkedin"]),
+        ("GitHub", PROFILE["github"], PROFILE["github"].replace("https://", "")),
+        ("Instagram", PROFILE["instagram"], PROFILE["instagram"].replace("https://", "")),
+    ]
+    available = [c for c in channels if c[1]]
+    missing = [c[0] for c in channels if not c[1]]
+    items = "".join(
+        f'<li><span class="contact-label">{escape(label)}</span>'
+        f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{escape(text)}</a></li>'
+        for label, url, text in available
     )
-    col_contact, col_cv = st.columns([1, 1], gap="large")
+    items += f'<li><span class="contact-label">Location</span><span>{escape(PROFILE["location"])}</span></li>'
+    html(f'<ul class="contact-list">{items}</ul>')
+    if missing:
+        html(f'<p class="contact-missing">Not added yet: {escape(", ".join(missing))}.</p>')
 
-    with col_contact:
-        html('<h2 class="section-title">Contact Channels</h2>')
-        channels = [
-            ("Email", f"mailto:{PROFILE['email']}" if PROFILE["email"] else "", PROFILE["email"]),
-            ("LinkedIn", PROFILE["linkedin"], PROFILE["linkedin"]),
-            ("GitHub", PROFILE["github"], PROFILE["github"].replace("https://", "")),
-            ("Instagram", PROFILE["instagram"], PROFILE["instagram"].replace("https://", "")),
-        ]
-        available = [c for c in channels if c[1]]
-        missing = [c[0] for c in channels if not c[1]]
-        items = "".join(
-            f'<li><span class="contact-label">{escape(label)}</span>'
-            f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{escape(text)}</a></li>'
-            for label, url, text in available
+with col_cv:
+    html('<h3 class="work-title" style="font-size:1.25rem !important;">Curriculum Vitae</h3>')
+    cv_path = Path(__file__).parent / "assets" / "CV.pdf"
+    if cv_path.exists():
+        st.download_button("Download CV (PDF)", data=cv_path.read_bytes(), file_name=cv_path.name, mime="application/pdf", type="primary")
+    else:
+        empty_state(
+            "cv",
+            "CV not uploaded yet",
+            "Place your PDF at assets/CV.pdf to enable the download button here. Meanwhile, explore project repositories on GitHub.",
+            link=("View GitHub Profile", PROFILE["github"]) if PROFILE["github"] else None,
         )
-        items += f'<li><span class="contact-label">Location</span><span>{escape(PROFILE["location"])}</span></li>'
-        html(f'<ul class="contact-list">{items}</ul>')
-        if missing:
-            html(f'<p class="contact-missing">Not added yet: {escape(", ".join(missing))}.</p>')
 
-    with col_cv:
-        html('<h2 class="section-title">Curriculum Vitae</h2>')
-        cv_path = Path(__file__).parent / "assets" / "CV.pdf"
-        if cv_path.exists():
-            st.download_button("Download CV (PDF)", data=cv_path.read_bytes(), file_name=cv_path.name, mime="application/pdf", type="primary")
-        else:
-            empty_state(
-                "cv",
-                "CV not uploaded yet",
-                "Place your PDF at assets/CV.pdf to enable the download button here. Meanwhile, explore project repositories on GitHub.",
-                link=("View GitHub Profile", PROFILE["github"]) if PROFILE["github"] else None,
-            )
-
-
-PAGES = {
-    "Who I am": page_home,
-    "Work I've done": page_projects,
-    "Off the clock": page_off_the_clock,
-    "Say hello!": page_contact,
-}
-PAGES.get(st.session_state.get("nav", "Who I am"), page_home)()
 
 # ---------------------------------------------------------------------------
 # Footer
@@ -1285,3 +1047,18 @@ html(
     </footer>
     """
 )
+
+# Smooth scroll otomatis ke #work saat kartu kategori di-klik
+target = st.session_state.pop("scroll_target", "")
+if target:
+    components.html(
+        f"""
+        <script>
+        try {{
+            const el = window.parent.document.getElementById("{target}");
+            if (el) el.scrollIntoView({{ behavior: "smooth", block: "start" }});
+        }} catch (e) {{}}
+        </script>
+        """,
+        height=0,
+    )
