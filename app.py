@@ -143,16 +143,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     border: 1px solid rgba(230, 224, 210, 0.9);
     border-radius: 999px;
     box-shadow: 0 10px 30px rgba(33, 38, 53, 0.08);
-    padding: 0.65rem 1.85rem;
+    padding: 0.5rem 1.65rem;
     margin: 0.75rem 0 2.25rem 0;
 }
 .st-key-topbar [data-testid="stHorizontalBlock"] {
     align-items: center !important;
 }
+.st-key-topbar [data-testid="stElementContainer"] {
+    margin: 0 !important;
+}
 .brand { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; }
 .brand-badge {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: #DCECC8;
     display: inline-flex;
@@ -161,7 +164,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     flex-shrink: 0;
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-name { font-size: 1.12rem; font-weight: 700; color: var(--navy); letter-spacing: -0.015em; white-space: nowrap; }
+.brand-name { font-size: 1.1rem; font-weight: 700; color: var(--navy); letter-spacing: -0.015em; white-space: nowrap; }
 .brand-sub { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 
 /* Pastikan sticky tidak terpotong parent container Streamlit */
@@ -169,31 +172,35 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     overflow: visible !important;
 }
 
-/* Menu navigasi tengah: murni teks tombol, TANPA lingkaran radio, rata tengah sempurna */
+/* Menu navigasi tengah: 1 baris rapat, satu grup tepat di tengah */
 .st-key-topnav {
     display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     justify-content: center !important;
     align-items: center !important;
-    width: 100%;
+    gap: 0.25rem !important;
+    width: 100% !important;
 }
-.st-key-topnav > div {
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 0.5rem !important;
+.st-key-topnav > [data-testid="stElementContainer"],
+.st-key-topnav [class*="st-key-nav_"] {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
 }
 .st-key-topnav .stButton > button {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    min-height: 44px !important;
-    padding: 0.45rem 0.85rem !important;
+    min-height: 42px !important;
+    padding: 0.35rem 0.75rem !important;
     margin: 0 !important;
     transform: none !important;
     width: auto !important;
 }
 .st-key-topnav .stButton > button p {
-    font-size: 0.95rem !important;
+    font-size: 0.94rem !important;
     font-weight: 500 !important;
     color: #5A5E66 !important;
     white-space: nowrap !important;
@@ -550,7 +557,7 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; mar
         min-width: 100% !important;
     }
     .st-key-topbar { position: static; border-radius: 24px; margin: 0.75rem 0 1.25rem 0; padding: 0.75rem 1.15rem; }
-    .st-key-topnav > div { justify-content: flex-start !important; flex-wrap: wrap; }
+    .st-key-topnav { flex-wrap: wrap !important; justify-content: flex-start !important; }
     .pastel-stage { max-width: 100%; margin: 1rem auto 0 auto; }
     .hero-stats { gap: 1.5rem; }
     [class*="st-key-proj_"] { padding: 1rem; }
@@ -876,7 +883,7 @@ def pastel_collage_html(counts: dict[str, int]) -> str:
 # ---------------------------------------------------------------------------
 current_page = st.session_state.get("nav", "Beranda")
 with st.container(key="topbar"):
-    col_brand, col_nav, col_actions = st.columns([1.15, 2.2, 1.15], vertical_alignment="center")
+    col_brand, col_nav, col_actions = st.columns([1.0, 2.5, 1.0], vertical_alignment="center")
     with col_brand:
         html(
             f"""
@@ -889,12 +896,11 @@ with st.container(key="topbar"):
             """
         )
     with col_nav:
-        with st.container(key="topnav", horizontal=True, horizontal_alignment="center", vertical_alignment="center", gap="small"):
+        with st.container(key="topnav", horizontal=True, horizontal_alignment="center", vertical_alignment="center", gap="small", wrap=False):
             for i, page_name in enumerate(NAV_PAGES):
                 is_active = current_page == page_name
-                wrap_key = f"nav_active_{i}" if is_active else f"nav_item_{i}"
-                with st.container(key=wrap_key):
-                    st.button(page_name, key=f"nav_btn_{i}", on_click=go_to, args=(page_name,))
+                btn_key = f"nav_active_{i}" if is_active else f"nav_item_{i}"
+                st.button(page_name, key=btn_key, type="tertiary", width="content", on_click=go_to, args=(page_name,))
     with col_actions:
         with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center"):
             st.button("Lihat Karya", key="top_btn_karya", type="primary", on_click=go_to, args=("Jejak Karya", "Semua"))
