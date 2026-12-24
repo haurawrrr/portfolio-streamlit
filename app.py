@@ -132,30 +132,47 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
 .rise { animation: rise 420ms var(--ease) backwards; }
 .fade { animation: fade 200ms ease-out backwards; }
 
-/* Bar atas mengambang, sticky saat di-scroll, padding & posisi tengah rapi */
+/* Bar atas mengambang, sticky saat di-scroll, padding atas-bawah & kiri-kanan simetris */
 .st-key-topbar {
     position: sticky;
-    top: 3.1rem;
+    top: 3.2rem;
     z-index: 999;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(230, 224, 210, 0.9);
     border-radius: 999px;
-    box-shadow: 0 10px 30px rgba(33, 38, 53, 0.08);
-    padding: 0.5rem 1.65rem;
+    box-shadow: 0 8px 26px rgba(33, 38, 53, 0.08);
+    padding: 0.55rem 1.6rem !important;
     margin: 0.75rem 0 2.25rem 0;
 }
 .st-key-topbar [data-testid="stHorizontalBlock"] {
     align-items: center !important;
+    gap: 0.5rem !important;
 }
-.st-key-topbar [data-testid="stElementContainer"] {
+.st-key-topbar [data-testid="stColumn"] > div,
+.st-key-topbar [data-testid="stVerticalBlock"],
+.st-key-topbar [data-testid="stElementContainer"],
+.st-key-topbar [data-testid="stMarkdown"],
+.st-key-topbar [data-testid="stMarkdownContainer"] {
     margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    gap: 0 !important;
 }
-.brand { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; }
+.st-key-topbar [data-testid="stColumn"],
+.st-key-topbar [data-testid="stMarkdown"],
+.st-key-topbar [data-testid="stMarkdownContainer"] {
+    display: flex !important;
+    align-items: center !important;
+}
+.st-key-topbar [data-testid="stColumn"]:last-child {
+    justify-content: flex-end !important;
+}
+.brand { display: inline-flex; align-items: center; gap: 0.65rem; margin: 0; padding: 0; line-height: 1; }
 .brand-badge {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: #DCECC8;
     display: inline-flex;
@@ -163,12 +180,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     justify-content: center;
     flex-shrink: 0;
 }
-.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-name { font-size: 1.1rem; font-weight: 700; color: var(--navy); letter-spacing: -0.015em; white-space: nowrap; }
+.brand-text { display: flex; align-items: center; line-height: 1; }
+.brand-name { font-size: 1.08rem; font-weight: 700; color: var(--navy); letter-spacing: -0.015em; white-space: nowrap; line-height: 1; }
 .brand-sub { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 
-/* Pastikan sticky tidak terpotong parent container Streamlit */
-[data-testid="stMain"], [data-testid="stMainBlockContainer"], [data-testid="stVerticalBlock"] {
+/* Tombol CTA kanan di navbar dibuat lebih ramping */
+.st-key-top_btn_karya button {
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0.35rem 1.15rem !important;
+}
+.st-key-top_btn_karya button p {
+    font-size: 0.875rem !important;
+    line-height: 1 !important;
+}
+
+/* Jangan ubah overflow stMain agar scroll halaman tetap normal! */
+[data-testid="stMainBlockContainer"], [data-testid="stVerticalBlock"] {
     overflow: visible !important;
 }
 
@@ -193,8 +221,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    min-height: 42px !important;
-    padding: 0.35rem 0.75rem !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0.25rem 0.75rem !important;
     margin: 0 !important;
     transform: none !important;
     width: auto !important;
