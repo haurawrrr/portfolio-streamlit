@@ -44,7 +44,7 @@ from data.projects import (
 )
 
 st.set_page_config(
-    page_title=f"{PROFILE['name']} | Portofolio Spasial & Riset",
+    page_title=f"{PROFILE['name']} | Cities & Mobility Portfolio",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -52,7 +52,7 @@ st.set_page_config(
 # ---------------------------------------------------------------------------
 # Konstanta desain
 # ---------------------------------------------------------------------------
-NAV_PAGES = ["Beranda", "Jejak Karya", "Peta Interaktif", "Kontak & CV"]
+NAV_PAGES = ["Home", "Work Log", "Interactive Map", "Contact & CV"]
 TRAIL_ORDER = ["Tugas Kuliah", "Lomba", "Research", "Analisis Spasial"]
 FILTER_OPTIONS = ["Semua", "Analisis Spasial", "Lomba", "Research", "Tugas Kuliah"]
 RISK_OPTIONS = ["Tinggi", "Sedang", "Rendah"]
@@ -772,7 +772,7 @@ FOOTER_HILLS = """
 # ---------------------------------------------------------------------------
 # State dan callback navigasi
 # ---------------------------------------------------------------------------
-st.session_state.setdefault("nav", "Beranda")
+st.session_state.setdefault("nav", "Home")
 st.session_state.setdefault("cat", "Semua")
 st.session_state.setdefault("q", "")
 st.session_state.setdefault("risk", list(RISK_OPTIONS))
@@ -887,7 +887,7 @@ def pastel_collage_html(counts: dict[str, int]) -> str:
 # ---------------------------------------------------------------------------
 # Bar atas (Floating sticky pill navbar: Logo kiri | Menu tengah | 1 CTA kanan)
 # ---------------------------------------------------------------------------
-current_page = st.session_state.get("nav", "Beranda")
+current_page = st.session_state.get("nav", "Home")
 with st.container(key="topbar"):
     col_brand, col_nav, col_actions = st.columns([1.0, 2.5, 1.0], vertical_alignment="center")
     with col_brand:
@@ -909,7 +909,7 @@ with st.container(key="topbar"):
                 st.button(page_name, key=btn_key, type="tertiary", width="content", on_click=go_to, args=(page_name,))
     with col_actions:
         with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center"):
-            st.button("Lihat Karya", key="top_btn_karya", type="primary", on_click=go_to, args=("Jejak Karya", "Semua"))
+            st.button("View Work", key="top_btn_karya", type="primary", on_click=go_to, args=("Work Log", "Semua"))
 
 
 # ---------------------------------------------------------------------------
@@ -927,29 +927,29 @@ def page_home() -> None:
         html(
             f"""
             <div class="rise">
-            <h1 class="hero-name">Peta karya yang<br><span class="hero-gradient">bercerita dan</span><br>bermakna</h1>
+            <h1 class="hero-name">Cities and mobility,<br><span class="hero-gradient">mapped</span><br>with data</h1>
             <p class="hero-bio">{escape(PROFILE['bio'])}</p>
             </div>
             """
         )
         with st.container(horizontal=True, gap="small"):
-            st.button("Telusuri jejak karya", key="cta_karya", type="primary", on_click=go_to, args=("Jejak Karya",))
-            st.button("Buka peta interaktif", key="cta_peta", on_click=go_to, args=("Peta Interaktif",))
+            st.button("Explore Work Log", key="cta_karya", type="primary", on_click=go_to, args=("Work Log",))
+            st.button("Open Interactive Map", key="cta_peta", on_click=go_to, args=("Interactive Map",))
 
         html(
             f"""
             <div class="hero-stats rise">
                 <div class="hero-stat">
                     <span class="hero-stat-num">{total_projects}</span>
-                    <span class="hero-stat-label">Entri Karya</span>
+                    <span class="hero-stat-label">Projects</span>
                 </div>
                 <div class="hero-stat">
                     <span class="hero-stat-num">{total_categories}</span>
-                    <span class="hero-stat-label">Kategori</span>
+                    <span class="hero-stat-label">Categories</span>
                 </div>
                 <div class="hero-stat">
                     <span class="hero-stat-num">{total_tools}</span>
-                    <span class="hero-stat-label">Tools & Skill</span>
+                    <span class="hero-stat-label">Tools & Skills</span>
                 </div>
             </div>
             """
@@ -957,14 +957,14 @@ def page_home() -> None:
 
     with col_visual:
         html(pastel_collage_html(counts))
-        html('<p class="map-hint" style="text-align:center;">Pintasan kategori karya:</p>')
+        html('<p class="map-hint" style="text-align:center;">Quick category shortcuts:</p>')
         with st.container(horizontal=True, horizontal_alignment="center", gap="small", key="map_stops"):
             for cat in TRAIL_ORDER:
                 st.button(
                     f"{cat} ({counts.get(cat, 0)})",
                     key=f"stop_{CATEGORY_STYLE[cat]['slug']}",
                     on_click=go_to,
-                    args=("Jejak Karya", cat),
+                    args=("Work Log", cat),
                 )
 
     trail_divider()
@@ -972,8 +972,8 @@ def page_home() -> None:
     html(
         """
         <div class="rise">
-        <h2 class="section-title">Karya pilihan</h2>
-        <p class="section-intro">Titik yang paling layak dikunjungi lebih dulu.</p>
+        <h2 class="section-title">Featured Work</h2>
+        <p class="section-intro">A selected starting point from the work log.</p>
         </div>
         """
     )
@@ -981,9 +981,9 @@ def page_home() -> None:
     if featured:
         project_card(featured, 0, heading="h3", show_details=False)
         with st.container(horizontal=True, horizontal_alignment="right"):
-            st.button("Lihat semua karya", key="see_all", on_click=go_to, args=("Jejak Karya", "Semua"))
+            st.button("View all work", key="see_all", on_click=go_to, args=("Work Log", "Semua"))
     else:
-        empty_state("featured", "Belum ada karya", "Tambahkan proyek pertama di data/projects.py.")
+        empty_state("featured", "No projects yet", "Add your first project in data/projects.py.")
 
     trail_divider()
 
@@ -991,8 +991,8 @@ def page_home() -> None:
     with col_intro:
         html(
             """
-            <h2 class="section-title">Keahlian & tools</h2>
-            <p class="section-intro">Bekal yang dipakai di sepanjang proyek pada peta ini.</p>
+            <h2 class="section-title">Skills & Tools</h2>
+            <p class="section-intro">Core spatial analysis, data visualization, and research tools used across projects.</p>
             """
         )
     with col_skills:
@@ -1007,8 +1007,8 @@ def page_projects() -> None:
     html(
         """
         <div class="fade">
-        <h1 class="page-title">Jejak karya</h1>
-        <p class="page-lead">Setiap karya adalah satu titik di jalur. Saring menurut kategori, atau cari metode dan tools tertentu.</p>
+        <h1 class="page-title">Work Log</h1>
+        <p class="page-lead">Coursework, competitions, and research, grouped by category.</p>
         </div>
         """
     )
@@ -1055,9 +1055,9 @@ def page_map() -> None:
     html(
         """
         <div class="fade">
-        <h1 class="page-title">Peta interaktif</h1>
-        <p class="page-lead">Demo analisis kerentanan: saring kelas risiko dan nilai NDVI, lalu bandingkan hasilnya di peta 2D, kolom 3D, dan tabel atribut.</p>
-        <p class="sample-note">Contoh data: delapan titik fiktif di sekitar Jakarta, dipakai sebagai demo sebelum diganti dataset dari proyek asli.</p>
+        <h1 class="page-title">Interactive Map</h1>
+        <p class="page-lead">Each project is pinned to its study location.</p>
+        <p class="sample-note">Sample coordinates: placeholder points shown as a demo before replacing with your study area locations.</p>
         </div>
         """
     )
@@ -1189,15 +1189,15 @@ def page_contact() -> None:
     html(
         """
         <div class="fade">
-        <h1 class="page-title">Kontak & CV</h1>
-        <p class="page-lead">Untuk diskusi riset geospasial, ajakan tim lomba, atau peluang magang.</p>
+        <h1 class="page-title">Contact & CV</h1>
+        <p class="page-lead">Have a project or collaboration in mind? Get in touch through this page or download the CV.</p>
         </div>
         """
     )
     col_contact, col_cv = st.columns([1, 1], gap="large")
 
     with col_contact:
-        html('<h2 class="section-title">Kanal kontak</h2>')
+        html('<h2 class="section-title">Contact Channels</h2>')
         channels = [
             ("Email", f"mailto:{PROFILE['email']}" if PROFILE["email"] else "", PROFILE["email"]),
             ("LinkedIn", PROFILE["linkedin"], PROFILE["linkedin"]),
@@ -1211,32 +1211,32 @@ def page_contact() -> None:
             f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{escape(text)}</a></li>'
             for label, url, text in available
         )
-        items += f'<li><span class="contact-label">Domisili</span><span>{escape(PROFILE["location"])}</span></li>'
+        items += f'<li><span class="contact-label">Location</span><span>{escape(PROFILE["location"])}</span></li>'
         html(f'<ul class="contact-list">{items}</ul>')
         if missing:
-            html(f'<p class="contact-missing">Belum ditambahkan: {escape(", ".join(missing))}.</p>')
+            html(f'<p class="contact-missing">Not added yet: {escape(", ".join(missing))}.</p>')
 
     with col_cv:
-        html('<h2 class="section-title">Curriculum vitae</h2>')
+        html('<h2 class="section-title">Curriculum Vitae</h2>')
         cv_path = Path(__file__).parent / "assets" / "CV.pdf"
         if cv_path.exists():
-            st.download_button("Unduh CV (PDF)", data=cv_path.read_bytes(), file_name=cv_path.name, mime="application/pdf", type="primary")
+            st.download_button("Download CV (PDF)", data=cv_path.read_bytes(), file_name=cv_path.name, mime="application/pdf", type="primary")
         else:
             empty_state(
                 "cv",
-                "CV belum diunggah",
-                "Taruh file PDF di assets/CV.pdf agar tombol unduh muncul di sini. Sementara itu, kode proyek bisa dilihat di GitHub.",
-                link=("Lihat profil GitHub", PROFILE["github"]) if PROFILE["github"] else None,
+                "CV not uploaded yet",
+                "Place your PDF at assets/CV.pdf to enable the download button here. Meanwhile, explore project repositories on GitHub.",
+                link=("View GitHub Profile", PROFILE["github"]) if PROFILE["github"] else None,
             )
 
 
 PAGES = {
-    "Beranda": page_home,
-    "Jejak Karya": page_projects,
-    "Peta Interaktif": page_map,
-    "Kontak & CV": page_contact,
+    "Home": page_home,
+    "Work Log": page_projects,
+    "Interactive Map": page_map,
+    "Contact & CV": page_contact,
 }
-PAGES.get(st.session_state.get("nav", "Beranda"), page_home)()
+PAGES.get(st.session_state.get("nav", "Home"), page_home)()
 
 # ---------------------------------------------------------------------------
 # Footer
@@ -1250,7 +1250,7 @@ html(
     f"""
     <footer class="site-footer">
     {FOOTER_HILLS}
-    <p>{escape(PROFILE['name'])} · Dibuat dengan Streamlit{github_link}</p>
+    <p>{escape(PROFILE['name'])} · Built with Streamlit{github_link}</p>
     </footer>
     """
 )
