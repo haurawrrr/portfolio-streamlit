@@ -119,7 +119,7 @@ header[data-testid="stHeader"] { background: transparent; }
 
 .block-container, [data-testid="stMainBlockContainer"] {
     max-width: 1220px;
-    padding: 0 1.75rem 0 1.75rem;
+    padding: 7.25rem 1.75rem 0 1.75rem;
 }
 
 /* Aksesibilitas dasar */
@@ -136,19 +136,22 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
 .rise { animation: rise 420ms var(--ease) backwards; }
 .fade { animation: fade 220ms ease-out backwards; }
 
-/* Bar atas mengambang, gelap transparan, sticky saat di-scroll */
+/* Bar atas mengambang, FIXED di viewport agar 100% tetap muncul saat di-scroll */
 .st-key-topbar {
-    position: sticky;
-    top: 3.2rem;
-    z-index: 999;
-    background: rgba(9, 17, 29, 0.82);
+    position: fixed !important;
+    top: 3.1rem !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(1164px, calc(100vw - 2.5rem)) !important;
+    z-index: 9999 !important;
+    background: rgba(9, 17, 29, 0.86);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(123, 176, 242, 0.24);
+    border: 1px solid rgba(123, 176, 242, 0.28);
     border-radius: 999px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
     padding: 0.55rem 1.6rem !important;
-    margin: 0.75rem 0 2.5rem 0;
+    margin: 0 !important;
 }
 .st-key-topbar [data-testid="stHorizontalBlock"] {
     align-items: center !important;
@@ -606,7 +609,16 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; col
         flex: 1 1 100% !important;
         min-width: 100% !important;
     }
-    .st-key-topbar { position: static; border-radius: 22px; margin: 0.75rem 0 1.25rem 0; padding: 0.75rem 1.15rem !important; }
+    .st-key-topbar {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        transform: none !important;
+        width: 100% !important;
+        border-radius: 22px;
+        margin: 0.75rem 0 1.25rem 0 !important;
+        padding: 0.75rem 1.15rem !important;
+    }
     .st-key-topnav { flex-wrap: wrap !important; justify-content: flex-start !important; }
     .hero-wrap { padding: 1rem 0 0.5rem 0; }
     .hero-stats { gap: 1.75rem; }
