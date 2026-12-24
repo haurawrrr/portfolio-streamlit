@@ -76,9 +76,9 @@ def load_bg_data_uri(mtime: float) -> str:
 _BG_PATH = Path(__file__).parent / "assets" / "hero-bg.jpg"
 BG_URI = load_bg_data_uri(_BG_PATH.stat().st_mtime) if _BG_PATH.exists() else ""
 BG_LAYER = (
-    f"linear-gradient(180deg, #050911 0%, rgba(5, 9, 17, 0.82) 10%, rgba(5, 9, 17, 0.34) 28%, "
-    f"rgba(5, 9, 17, 0.38) 58%, rgba(5, 9, 17, 0.86) 80%, #050911 96%), "
-    f"linear-gradient(90deg, rgba(5, 9, 17, 0.82) 0%, rgba(5, 9, 17, 0.56) 44%, rgba(5, 9, 17, 0.16) 100%), "
+    f"linear-gradient(180deg, #050911 0%, rgba(5, 9, 17, 0.55) 11%, rgba(5, 9, 17, 0.06) 30%, "
+    f"rgba(5, 9, 17, 0.10) 68%, rgba(5, 9, 17, 0.80) 89%, #050911 100%), "
+    f"linear-gradient(90deg, rgba(5, 9, 17, 0.64) 0%, rgba(5, 9, 17, 0.26) 44%, rgba(5, 9, 17, 0.0) 100%), "
     f"url('{BG_URI}')"
     if BG_URI
     else "linear-gradient(180deg, #07101E 0%, #050911 100%)"
@@ -107,20 +107,17 @@ CSS = """
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Latar belakang foto udara jalan & perbukitan dengan gradasi halus atas & bawah */
+/* Latar utama polos gelap #050911; foto udara hanya di area Hero atas halaman Who I am */
 .stApp {
     background-color: var(--bg);
-    background-image: __BG_LAYER__;
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
     color: var(--ink);
 }
 header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stHeaderActionElements"] { display: none; }
 
 .block-container, [data-testid="stMainBlockContainer"] {
+    position: relative;
+    z-index: 1;
     max-width: 1220px;
     padding: 7.25rem 1.75rem 0 1.75rem;
 }
@@ -637,7 +634,7 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; col
     }
 }
 </style>
-""".replace("__BG_LAYER__", BG_LAYER)
+"""
 
 st.markdown(CSS, unsafe_allow_html=True)
 
@@ -873,6 +870,30 @@ with st.container(key="topbar"):
 # Halaman
 # ---------------------------------------------------------------------------
 def page_home() -> None:
+    st.markdown(
+        f"""
+        <style>
+        [data-testid="stMain"] {{
+            position: relative;
+        }}
+        [data-testid="stMain"]::before {{
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 690px;
+            background-image: {BG_LAYER};
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            z-index: 0;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     counts = category_counts()
     total_projects = len(PROJECTS)
     total_categories = len(CATEGORY_STYLE)
