@@ -4,18 +4,19 @@ Catatan: Isi saat ini adalah CONTOH DATA awal (draft).
 Silakan ganti dengan biodata, tautan asli, dan karya nyata kamu.
 """
 
-IS_SAMPLE_DATA = True
+IS_SAMPLE_DATA = False
 
 PROFILE = {
     "name": "Haura Shafiyyah",
-    "role": "Spatial Analysis & Research Portfolio",
-    "university": "[Nama Universitas] · [Program Studi]",
-    "period": "[Tahun Masuk] - Sekarang",
-    "location": "[Kota, Indonesia]",
+    "role": "Urban & Regional Planning · Transport & Spatial Analysis",
+    "university": "Institut Teknologi Bandung · Urban and Regional Planning",
+    "period": "ITB",
+    "location": "Bandung, Indonesia",
     "bio": (
-        "[Ganti dengan bio singkat kamu, 2 sampai 3 kalimat: bidang utama yang "
-        "ditekuni, jenis proyek GIS atau riset yang pernah dikerjakan, dan "
-        "kesempatan kolaborasi yang sedang dicari.]"
+        "Urban and Regional Planning student at ITB with an interest in transport "
+        "and urban mobility. Focused on spatial analysis and data visualization, "
+        "with internship experience in air transport policy. Open to collaboration "
+        "on transport and urban mobility projects."
     ),
     "email": "",
     "linkedin": "",
