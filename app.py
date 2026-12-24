@@ -132,16 +132,24 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
 .rise { animation: rise 420ms var(--ease) backwards; }
 .fade { animation: fade 200ms ease-out backwards; }
 
-/* Bar atas mengambang ujung bulat (floating pill navbar) */
+/* Bar atas mengambang, sticky saat di-scroll, padding & posisi tengah rapi */
 .st-key-topbar {
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(230, 224, 210, 0.85);
+    position: sticky;
+    top: 3.1rem;
+    z-index: 999;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(230, 224, 210, 0.9);
     border-radius: 999px;
-    box-shadow: 0 8px 28px rgba(33, 38, 53, 0.07);
-    padding: 0.55rem 0.75rem 0.55rem 1.35rem;
-    margin: 1.25rem 0 2.25rem 0;
+    box-shadow: 0 10px 30px rgba(33, 38, 53, 0.08);
+    padding: 0.65rem 1.85rem;
+    margin: 0.75rem 0 2.25rem 0;
 }
-.brand { display: flex; align-items: center; gap: 0.65rem; }
+.st-key-topbar [data-testid="stHorizontalBlock"] {
+    align-items: center !important;
+}
+.brand { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; }
 .brand-badge {
     width: 38px;
     height: 38px;
@@ -153,72 +161,59 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     flex-shrink: 0;
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-name { font-size: 1.15rem; font-weight: 700; color: var(--navy); letter-spacing: -0.015em; }
+.brand-name { font-size: 1.12rem; font-weight: 700; color: var(--navy); letter-spacing: -0.015em; white-space: nowrap; }
 .brand-sub { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 
-.st-key-nav div[role="radiogroup"] {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.35rem;
+/* Pastikan sticky tidak terpotong parent container Streamlit */
+[data-testid="stMain"], [data-testid="stMainBlockContainer"], [data-testid="stVerticalBlock"] {
+    overflow: visible !important;
 }
-/* Sembunyikan lingkaran radio di semua versi Streamlit (baik .st-key-nav di elemen maupun di wrapper) */
-.st-key-nav input[type="radio"] {
-    position: absolute !important;
-    opacity: 0 !important;
-    width: 1px !important;
-    height: 1px !important;
-    pointer-events: none !important;
+
+/* Menu navigasi tengah: murni teks tombol, TANPA lingkaran radio, rata tengah sempurna */
+.st-key-topnav {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100%;
 }
-.st-key-nav label > div:first-child,
-.st-key-nav label > span:first-child,
-.st-key-nav label[data-baseweb="radio"] > div:first-child,
-.st-key-nav label svg,
-.st-key-nav label > div:not(:has(p)) {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
+.st-key-topnav > div {
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
 }
-.st-key-nav label {
-    margin: 0 !important;
-    padding: 0.45rem 0.85rem !important;
-    min-height: 44px;
-    display: inline-flex !important;
-    align-items: center;
+.st-key-topnav .stButton > button {
     background: transparent !important;
+    border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    cursor: pointer;
+    min-height: 44px !important;
+    padding: 0.45rem 0.85rem !important;
+    margin: 0 !important;
+    transform: none !important;
+    width: auto !important;
 }
-.st-key-nav label p {
-    font-size: 0.94rem !important;
+.st-key-topnav .stButton > button p {
+    font-size: 0.95rem !important;
     font-weight: 500 !important;
     color: #5A5E66 !important;
-    margin: 0 !important;
+    white-space: nowrap !important;
     transition: color 180ms ease-out;
 }
-.st-key-nav label:hover p {
-    color: var(--navy) !important;
-}
-.st-key-nav label:has(input:checked) {
+.st-key-topnav .stButton > button:hover {
     background: transparent !important;
     box-shadow: none !important;
+    transform: none !important;
 }
-.st-key-nav label:has(input:checked) p {
-    font-weight: 700 !important;
+.st-key-topnav .stButton > button:hover p {
     color: var(--navy) !important;
-    text-decoration: underline;
-    text-decoration-color: #7CB342;
-    text-decoration-thickness: 2.5px;
-    text-underline-offset: 7px;
 }
-.st-key-nav label:has(input:focus-visible) {
-    outline: 2px solid var(--navy);
-    outline-offset: 2px;
-    border-radius: 8px !important;
+.st-key-topnav [class*="st-key-nav_active_"] button p {
+    color: var(--navy) !important;
+    font-weight: 700 !important;
+    text-decoration: underline !important;
+    text-decoration-color: #7CB342 !important;
+    text-decoration-thickness: 2.5px !important;
+    text-underline-offset: 7px !important;
 }
 
 /* Tombol pill & gradient sesuai referensi */
@@ -554,9 +549,8 @@ h3.empty-title { font-size: 1.25rem !important; font-weight: 700 !important; mar
         flex: 1 1 100% !important;
         min-width: 100% !important;
     }
-    .st-key-topbar { border-radius: 24px; margin: 0.75rem 0 1.25rem 0; padding: 0.75rem 1rem; }
-    .st-key-nav div[role="radiogroup"] { justify-content: flex-start; }
-    .st-key-nav label[data-baseweb="radio"] { padding: 0.45rem 0.75rem; }
+    .st-key-topbar { position: static; border-radius: 24px; margin: 0.75rem 0 1.25rem 0; padding: 0.75rem 1.15rem; }
+    .st-key-topnav > div { justify-content: flex-start !important; flex-wrap: wrap; }
     .pastel-stage { max-width: 100%; margin: 1rem auto 0 auto; }
     .hero-stats { gap: 1.5rem; }
     [class*="st-key-proj_"] { padding: 1rem; }
@@ -878,10 +872,11 @@ def pastel_collage_html(counts: dict[str, int]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Bar atas (Floating pill navbar: Logo kiri | Navigasi tengah | 1 CTA pill kanan)
+# Bar atas (Floating sticky pill navbar: Logo kiri | Menu tengah | 1 CTA kanan)
 # ---------------------------------------------------------------------------
+current_page = st.session_state.get("nav", "Beranda")
 with st.container(key="topbar"):
-    col_brand, col_nav, col_actions = st.columns([1.25, 2.2, 0.85], vertical_alignment="center")
+    col_brand, col_nav, col_actions = st.columns([1.15, 2.2, 1.15], vertical_alignment="center")
     with col_brand:
         html(
             f"""
@@ -894,9 +889,14 @@ with st.container(key="topbar"):
             """
         )
     with col_nav:
-        st.radio("Menu utama", NAV_PAGES, key="nav", horizontal=True, label_visibility="collapsed")
+        with st.container(key="topnav", horizontal=True, horizontal_alignment="center", vertical_alignment="center", gap="small"):
+            for i, page_name in enumerate(NAV_PAGES):
+                is_active = current_page == page_name
+                wrap_key = f"nav_active_{i}" if is_active else f"nav_item_{i}"
+                with st.container(key=wrap_key):
+                    st.button(page_name, key=f"nav_btn_{i}", on_click=go_to, args=(page_name,))
     with col_actions:
-        with st.container(horizontal=True, horizontal_alignment="right"):
+        with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center"):
             st.button("Lihat Karya", key="top_btn_karya", type="primary", on_click=go_to, args=("Jejak Karya", "Semua"))
 
 
