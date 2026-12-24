@@ -315,19 +315,22 @@ h1.hero-name {
 .hero-stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 2.5rem;
+    justify-content: center;
+    align-items: center;
+    gap: 3.25rem;
     border-top: 1px solid #D7E1EA;
     margin-top: 2rem;
-    padding-top: 1.5rem;
+    padding-top: 1.65rem;
+    width: 100%;
 }
-.hero-stat { display: flex; flex-direction: column; gap: 0.15rem; }
+.hero-stat { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.25rem; }
 .hero-stat-num {
-    font-size: 1.95rem;
+    font-size: 2.6rem;
     font-weight: 700;
     line-height: 1.1;
     color: #1D3855;
 }
-.hero-stat-label { font-size: 0.875rem; color: #546A7F; font-weight: 500; }
+.hero-stat-label { font-size: 1rem; color: #546A7F; font-weight: 500; }
 
 /* Kolase 3 kartu gradien navy -> steel blue di kanan hero */
 .pastel-stage {
