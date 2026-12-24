@@ -72,7 +72,7 @@ PROJECTS = [
         "category": "Lomba",
         "year": "2025",
         "role": "Ketua Tim",
-        "featured": False,
+        "featured": True,
         "summary": (
             "Template entri kompetisi atau sayembara. Cantumkan nama lomba, peran "
             "kamu di tim, serta inti gagasan yang diajukan."

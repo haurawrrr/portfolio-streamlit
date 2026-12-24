@@ -8,7 +8,6 @@ from html import escape
 from pathlib import Path
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 from data.projects import (
     PROFILE,
@@ -102,29 +101,11 @@ html, [data-testid="stMain"] {
     scroll-behavior: smooth !important;
 }
 
-/* Latar polos gelap #050911; foto udara hanya di area hero atas (690px) */
+/* Latar polos gelap #050911; foto udara hanya di area hero atas halaman utama */
 .stApp {
     background-color: var(--bg);
     color: var(--ink);
 }
-[data-testid="stMain"] {
-    position: relative;
-}
-[data-testid="stMain"]::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 690px;
-    background-image: __BG_LAYER__;
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    pointer-events: none;
-    z-index: 0;
-}
-
 header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stHeaderActionElements"] { display: none; }
 
@@ -594,7 +575,7 @@ h3.empty-title { font-size: 1.2rem !important; font-weight: 700 !important; colo
     }
 }
 </style>
-""".replace("__BG_LAYER__", BG_LAYER)
+"""
 
 st.markdown(CSS, unsafe_allow_html=True)
 
@@ -717,17 +698,21 @@ EMPTY_ICON = """
 
 
 # ---------------------------------------------------------------------------
-# State & callback filter
+# State & callback navigasi / filter
 # ---------------------------------------------------------------------------
+st.session_state.setdefault("view", "main")
 st.session_state.setdefault("cat", "Semua")
 st.session_state.setdefault("q", "")
-st.session_state.setdefault("scroll_target", "")
 
 
-def filter_and_scroll(category: str) -> None:
+def open_work_log(category: str = "Semua") -> None:
+    st.session_state.view = "work_log"
     st.session_state.cat = category
     st.session_state.q = ""
-    st.session_state.scroll_target = "work"
+
+
+def back_to_main() -> None:
+    st.session_state.view = "main"
 
 
 def reset_project_filters() -> None:
@@ -782,254 +767,323 @@ def project_card(proj: dict, position: int) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Fixed Floating Pill Navbar (smooth-scroll anchor links)
+# Routing: Halaman Utama (Single-Page) vs Halaman Dedicated Work Log
 # ---------------------------------------------------------------------------
-html(
-    f"""
-    <nav class="floating-nav" aria-label="Main navigation">
-        <a class="nav-brand" href="#who-i-am">
-            {brand_badge_svg()}
-            <span class="brand-name">{escape(PROFILE['name'])}</span>
-        </a>
-        <div class="nav-links">
-            <a href="#who-i-am">Who I am</a>
-            <a href="#work">Work I've done</a>
-            <a href="#off-the-clock">Off the clock</a>
-            <a href="#say-hello">Say hello!</a>
-        </div>
-        <div class="nav-cta-wrap">
-            <a class="nav-cta" href="#work">View Work</a>
-        </div>
-    </nav>
-    """
-)
-
-
-# ---------------------------------------------------------------------------
-# SEKSI 1: WHO I AM (Hero + Stats + 4 Kartu Kategori + Skills)
-# ---------------------------------------------------------------------------
-counts = category_counts()
-total_projects = len(PROJECTS)
-total_categories = len(CATEGORY_STYLE)
-total_tools = sum(len(items) for items in SKILLS.values())
-
-html(
-    f"""
-    <section id="who-i-am" class="section-anchor">
-        <div class="hero-wrap rise">
-            <h1 class="hero-name">Cities and mobility,<br><span class="hero-accent">mapped</span><br>with data</h1>
-            <p class="hero-bio">{escape(PROFILE['bio'])}</p>
-            <div class="hero-actions">
-                <a class="btn-primary-link" href="#work">Explore my work</a>
-                <a class="btn-secondary-link" href="#say-hello">Say hello!</a>
+if st.session_state.get("view", "main") == "work_log":
+    st.markdown(
+        "<style>.block-container, [data-testid='stMainBlockContainer'] { padding-top: 2.5rem !important; }</style>",
+        unsafe_allow_html=True,
+    )
+    # Topbar halaman Work Log dengan tombol kembali yang jelas
+    col_back, col_wl_title = st.columns([1, 3], vertical_alignment="center")
+    with col_back:
+        st.button("Back to portfolio", key="btn_back_main", on_click=back_to_main)
+    with col_wl_title:
+        html(
+            f"""
+            <div style="display:flex; justify-content:flex-end; align-items:center; gap:0.6rem;">
+                {brand_badge_svg()}
+                <span class="brand-name">{escape(PROFILE['name'])}</span>
             </div>
-        </div>
-        <div class="hero-stats rise">
-            <div class="hero-stat">
-                <span class="hero-stat-num">{total_projects}</span>
-                <span class="hero-stat-label">Projects</span>
-            </div>
-            <div class="hero-stat">
-                <span class="hero-stat-num">{total_categories}</span>
-                <span class="hero-stat-label">Categories</span>
-            </div>
-            <div class="hero-stat">
-                <span class="hero-stat-num">{total_tools}</span>
-                <span class="hero-stat-label">Tools & Skills</span>
-            </div>
-        </div>
-    </section>
-    """
-)
+            """
+        )
 
-# 4 Kartu Kategori di bawah Hero (klik langsung memfilter & scroll ke Work I've done)
-card_cols = st.columns(len(TRAIL_ORDER), gap="medium")
-for col, cat in zip(card_cols, TRAIL_ORDER):
-    meta = CATEGORY_STYLE[cat]
-    count = counts.get(cat, 0)
-    unit = "Entry" if count == 1 else "Entries"
-    with col:
-        with st.container(key=f"cat_card_{meta['slug']}"):
-            html(
-                f"""
-                <div class="cat-card-icon">{CATEGORY_LINE_ICONS[cat]}</div>
-                <div class="cat-card-title">{escape(cat)}</div>
-                <div class="cat-card-count">{count} {unit}</div>
-                <div class="cat-card-sub">{escape(meta['subtitle'])}</div>
-                """
-            )
-            st.button(
-                "Explore",
-                key=f"stop_{meta['slug']}",
-                on_click=filter_and_scroll,
-                args=(cat,),
-            )
-
-wave_divider()
-
-col_intro, col_skills = st.columns([1, 1.6], gap="large")
-with col_intro:
     html(
         """
-        <p class="section-kicker">Toolkit</p>
-        <h2 class="section-title">Skills & Tools</h2>
-        <p class="section-intro">Core spatial analysis, data visualization, and research tools used across projects.</p>
+        <section class="rise" style="margin-top: 1.25rem;">
+            <p class="section-kicker">Full Archive</p>
+            <h1 class="hero-name" style="font-size: clamp(2.1rem, 4vw, 3rem) !important; margin-bottom: 0.5rem !important;">Work Log</h1>
+            <p class="section-intro">Coursework, competitions, and research, grouped by category.</p>
+        </section>
         """
     )
-with col_skills:
-    groups = "".join(
-        f'<div class="skill-group"><div class="skill-group-title">{escape(name)}</div>{tool_tags(items)}</div>'
-        for name, items in SKILLS.items()
-    )
-    html(f'<div class="rise">{groups}</div>')
 
+    col_cat, col_q = st.columns([1.6, 1], vertical_alignment="bottom")
+    with col_cat:
+        st.segmented_control("Category", FILTER_OPTIONS, key="cat", required=True)
+    with col_q:
+        st.text_input("Search title, method, or tools", key="q", placeholder="e.g. QGIS, NDVI, Voronoi")
 
-# ---------------------------------------------------------------------------
-# SEKSI 2: WORK I'VE DONE
-# ---------------------------------------------------------------------------
-wave_divider()
+    selected = st.session_state.get("cat") or "Semua"
+    query = (st.session_state.get("q") or "").strip().lower()
 
-html(
-    """
-    <section id="work" class="section-anchor">
-        <p class="section-kicker">Portfolio</p>
-        <h2 class="section-title">Work I've done</h2>
-        <p class="section-intro">Coursework, competitions, and research, grouped by category.</p>
-    </section>
-    """
-)
+    filtered = PROJECTS
+    if selected != "Semua":
+        filtered = [p for p in filtered if p["category"] == selected]
+    if query:
+        filtered = [
+            p
+            for p in filtered
+            if query in p["title"].lower()
+            or query in p["summary"].lower()
+            or query in p["method"].lower()
+            or any(query in t.lower() for t in p["tools"])
+        ]
 
-col_cat, col_q = st.columns([1.6, 1], vertical_alignment="bottom")
-with col_cat:
-    st.segmented_control("Category", FILTER_OPTIONS, key="cat", required=True)
-with col_q:
-    st.text_input("Search title, method, or tools", key="q", placeholder="e.g. QGIS, NDVI, Voronoi")
+    html(f'<p class="work-index">{len(filtered)} of {len(PROJECTS)} projects shown</p>')
 
-selected = st.session_state.get("cat") or "Semua"
-query = (st.session_state.get("q") or "").strip().lower()
+    if not filtered:
+        empty_state(
+            "projects",
+            "No matching projects found",
+            "Try another keyword, or reset the category filter.",
+            button=("Show all projects", reset_project_filters),
+        )
+    else:
+        for i, proj in enumerate(filtered):
+            if i > 0:
+                html('<div class="trail-connector" aria-hidden="true"></div>')
+            project_card(proj, i)
 
-filtered = PROJECTS
-if selected != "Semua":
-    filtered = [p for p in filtered if p["category"] == selected]
-if query:
-    filtered = [
-        p
-        for p in filtered
-        if query in p["title"].lower()
-        or query in p["summary"].lower()
-        or query in p["method"].lower()
-        or any(query in t.lower() for t in p["tools"])
-    ]
-
-html(f'<p class="work-index">{len(filtered)} of {len(PROJECTS)} projects shown</p>')
-
-if not filtered:
-    empty_state(
-        "projects",
-        "No matching projects found",
-        "Try another keyword, or reset the category filter.",
-        button=("Show all projects", reset_project_filters),
-    )
 else:
-    for i, proj in enumerate(filtered):
+    # Foto latar hanya muncul di area Hero atas halaman utama
+    st.markdown(
+        f"""
+        <style>
+        [data-testid="stMain"] {{
+            position: relative;
+        }}
+        [data-testid="stMain"]::before {{
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 690px;
+            background-image: {BG_LAYER};
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            z-index: 0;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Fixed Floating Pill Navbar (smooth-scroll anchor links)
+    html(
+        f"""
+        <nav class="floating-nav" aria-label="Main navigation">
+            <a class="nav-brand" href="#who-i-am">
+                {brand_badge_svg()}
+                <span class="brand-name">{escape(PROFILE['name'])}</span>
+            </a>
+            <div class="nav-links">
+                <a href="#who-i-am">Who I am</a>
+                <a href="#work">Work I've done</a>
+                <a href="#off-the-clock">Off the clock</a>
+                <a href="#say-hello">Say hello!</a>
+            </div>
+            <div class="nav-cta-wrap">
+                <a class="nav-cta" href="#work">View Work</a>
+            </div>
+        </nav>
+        """
+    )
+
+    # -----------------------------------------------------------------------
+    # SEKSI 1: WHO I AM (Hero + Stats + 4 Kartu Kategori + Skills)
+    # -----------------------------------------------------------------------
+    counts = category_counts()
+    total_projects = len(PROJECTS)
+    total_categories = len(CATEGORY_STYLE)
+    total_tools = sum(len(items) for items in SKILLS.values())
+
+    html(
+        f"""
+        <section id="who-i-am" class="section-anchor">
+            <div class="hero-wrap rise">
+                <h1 class="hero-name">Cities and mobility,<br><span class="hero-accent">mapped</span><br>with data</h1>
+                <p class="hero-bio">{escape(PROFILE['bio'])}</p>
+                <div class="hero-actions">
+                    <a class="btn-primary-link" href="#work">Explore my work</a>
+                    <a class="btn-secondary-link" href="#say-hello">Say hello!</a>
+                </div>
+            </div>
+            <div class="hero-stats rise">
+                <div class="hero-stat">
+                    <span class="hero-stat-num">{total_projects}</span>
+                    <span class="hero-stat-label">Projects</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-num">{total_categories}</span>
+                    <span class="hero-stat-label">Categories</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-num">{total_tools}</span>
+                    <span class="hero-stat-label">Tools & Skills</span>
+                </div>
+            </div>
+        </section>
+        """
+    )
+
+    # 4 Kartu Kategori di bawah Hero (klik langsung membuka halaman Work Log terfilter)
+    card_cols = st.columns(len(TRAIL_ORDER), gap="medium")
+    for col, cat in zip(card_cols, TRAIL_ORDER):
+        meta = CATEGORY_STYLE[cat]
+        count = counts.get(cat, 0)
+        unit = "Entry" if count == 1 else "Entries"
+        with col:
+            with st.container(key=f"cat_card_{meta['slug']}"):
+                html(
+                    f"""
+                    <div class="cat-card-icon">{CATEGORY_LINE_ICONS[cat]}</div>
+                    <div class="cat-card-title">{escape(cat)}</div>
+                    <div class="cat-card-count">{count} {unit}</div>
+                    <div class="cat-card-sub">{escape(meta['subtitle'])}</div>
+                    """
+                )
+                st.button(
+                    "Explore",
+                    key=f"stop_{meta['slug']}",
+                    on_click=open_work_log,
+                    args=(cat,),
+                )
+
+    wave_divider()
+
+    col_intro, col_skills = st.columns([1, 1.6], gap="large")
+    with col_intro:
+        html(
+            """
+            <p class="section-kicker">Toolkit</p>
+            <h2 class="section-title">Skills & Tools</h2>
+            <p class="section-intro">Core spatial analysis, data visualization, and research tools used across projects.</p>
+            """
+        )
+    with col_skills:
+        groups = "".join(
+            f'<div class="skill-group"><div class="skill-group-title">{escape(name)}</div>{tool_tags(items)}</div>'
+            for name, items in SKILLS.items()
+        )
+        html(f'<div class="rise">{groups}</div>')
+
+    # -----------------------------------------------------------------------
+    # SEKSI 2: WORK I'VE DONE (Selected Work saja + tombol See all work)
+    # -----------------------------------------------------------------------
+    wave_divider()
+
+    html(
+        """
+        <section id="work" class="section-anchor">
+            <p class="section-kicker">Selected Work</p>
+            <h2 class="section-title">Work I've done</h2>
+            <p class="section-intro">Selected highlights from spatial analysis, competitions, and research.</p>
+        </section>
+        """
+    )
+
+    selected_works = [p for p in PROJECTS if p.get("featured")] or PROJECTS[:2]
+    for i, proj in enumerate(selected_works):
         if i > 0:
             html('<div class="trail-connector" aria-hidden="true"></div>')
         project_card(proj, i)
 
-
-# ---------------------------------------------------------------------------
-# SEKSI 3: OFF THE CLOCK
-# ---------------------------------------------------------------------------
-wave_divider()
-
-html(
-    """
-    <section id="off-the-clock" class="section-anchor">
-        <p class="section-kicker">Personal</p>
-        <h2 class="section-title">Off the clock</h2>
-        <p class="section-intro">Things I enjoy, notice, and spend time on outside maps, transport data, and studio deadlines.</p>
-    </section>
-    """
-)
-
-oc1, oc2, oc3 = st.columns(3, gap="medium")
-with oc1:
-    with st.container(key="off_card_1"):
-        html(
-            """
-            <p class="off-card-kicker">01 · Interests</p>
-            <h3 class="off-card-title">Beyond the Desk</h3>
-            <p class="off-card-body">Space for your personal hobbies, creative outlets, sports, music, or books you are currently into.</p>
-            """
-        )
-with oc2:
-    with st.container(key="off_card_2"):
-        html(
-            """
-            <p class="off-card-kicker">02 · Places</p>
-            <h3 class="off-card-title">Favorite Spots & Walks</h3>
-            <p class="off-card-body">Space for favorite cities, transit rides, coffee spots, or places you love observing on foot.</p>
-            """
-        )
-with oc3:
-    with st.container(key="off_card_3"):
-        html(
-            """
-            <p class="off-card-kicker">03 · Moments</p>
-            <h3 class="off-card-title">Photo Journal / Notes</h3>
-            <p class="off-card-body">Ready for a photo gallery, short reflections, or volunteering stories you want to share here.</p>
-            """
+    st.write("")
+    with st.container(horizontal=True, horizontal_alignment="center"):
+        st.button(
+            "See all work",
+            key="btn_see_all_work",
+            type="primary",
+            on_click=open_work_log,
+            args=("Semua",),
         )
 
+    # -----------------------------------------------------------------------
+    # SEKSI 3: OFF THE CLOCK
+    # -----------------------------------------------------------------------
+    wave_divider()
 
-# ---------------------------------------------------------------------------
-# SEKSI 4: SAY HELLO!
-# ---------------------------------------------------------------------------
-wave_divider()
-
-html(
-    """
-    <section id="say-hello" class="section-anchor">
-        <p class="section-kicker">Get in Touch</p>
-        <h2 class="section-title">Say hello!</h2>
-        <p class="section-intro">Have a project or collaboration in mind? Get in touch through this page or download the CV.</p>
-    </section>
-    """
-)
-
-col_contact, col_cv = st.columns([1, 1], gap="large")
-with col_contact:
-    html('<h3 class="work-title" style="font-size:1.25rem !important;">Contact Channels</h3>')
-    channels = [
-        ("Email", f"mailto:{PROFILE['email']}" if PROFILE["email"] else "", PROFILE["email"]),
-        ("LinkedIn", PROFILE["linkedin"], PROFILE["linkedin"]),
-        ("GitHub", PROFILE["github"], PROFILE["github"].replace("https://", "")),
-        ("Instagram", PROFILE["instagram"], PROFILE["instagram"].replace("https://", "")),
-    ]
-    available = [c for c in channels if c[1]]
-    missing = [c[0] for c in channels if not c[1]]
-    items = "".join(
-        f'<li><span class="contact-label">{escape(label)}</span>'
-        f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{escape(text)}</a></li>'
-        for label, url, text in available
+    html(
+        """
+        <section id="off-the-clock" class="section-anchor">
+            <p class="section-kicker">Personal</p>
+            <h2 class="section-title">Off the clock</h2>
+            <p class="section-intro">Things I enjoy, notice, and spend time on outside maps, transport data, and studio deadlines.</p>
+        </section>
+        """
     )
-    items += f'<li><span class="contact-label">Location</span><span>{escape(PROFILE["location"])}</span></li>'
-    html(f'<ul class="contact-list">{items}</ul>')
-    if missing:
-        html(f'<p class="contact-missing">Not added yet: {escape(", ".join(missing))}.</p>')
 
-with col_cv:
-    html('<h3 class="work-title" style="font-size:1.25rem !important;">Curriculum Vitae</h3>')
-    cv_path = Path(__file__).parent / "assets" / "CV.pdf"
-    if cv_path.exists():
-        st.download_button("Download CV (PDF)", data=cv_path.read_bytes(), file_name=cv_path.name, mime="application/pdf", type="primary")
-    else:
-        empty_state(
-            "cv",
-            "CV not uploaded yet",
-            "Place your PDF at assets/CV.pdf to enable the download button here. Meanwhile, explore project repositories on GitHub.",
-            link=("View GitHub Profile", PROFILE["github"]) if PROFILE["github"] else None,
+    oc1, oc2, oc3 = st.columns(3, gap="medium")
+    with oc1:
+        with st.container(key="off_card_1"):
+            html(
+                """
+                <p class="off-card-kicker">01 · Interests</p>
+                <h3 class="off-card-title">Beyond the Desk</h3>
+                <p class="off-card-body">Space for your personal hobbies, creative outlets, sports, music, or books you are currently into.</p>
+                """
+            )
+    with oc2:
+        with st.container(key="off_card_2"):
+            html(
+                """
+                <p class="off-card-kicker">02 · Places</p>
+                <h3 class="off-card-title">Favorite Spots & Walks</h3>
+                <p class="off-card-body">Space for favorite cities, transit rides, coffee spots, or places you love observing on foot.</p>
+                """
+            )
+    with oc3:
+        with st.container(key="off_card_3"):
+            html(
+                """
+                <p class="off-card-kicker">03 · Moments</p>
+                <h3 class="off-card-title">Photo Journal / Notes</h3>
+                <p class="off-card-body">Ready for a photo gallery, short reflections, or volunteering stories you want to share here.</p>
+                """
+            )
+
+    # -----------------------------------------------------------------------
+    # SEKSI 4: SAY HELLO!
+    # -----------------------------------------------------------------------
+    wave_divider()
+
+    html(
+        """
+        <section id="say-hello" class="section-anchor">
+            <p class="section-kicker">Get in Touch</p>
+            <h2 class="section-title">Say hello!</h2>
+            <p class="section-intro">Have a project or collaboration in mind? Get in touch through this page or download the CV.</p>
+        </section>
+        """
+    )
+
+    col_contact, col_cv = st.columns([1, 1], gap="large")
+    with col_contact:
+        html('<h3 class="work-title" style="font-size:1.25rem !important;">Contact Channels</h3>')
+        channels = [
+            ("Email", f"mailto:{PROFILE['email']}" if PROFILE["email"] else "", PROFILE["email"]),
+            ("LinkedIn", PROFILE["linkedin"], PROFILE["linkedin"]),
+            ("GitHub", PROFILE["github"], PROFILE["github"].replace("https://", "")),
+            ("Instagram", PROFILE["instagram"], PROFILE["instagram"].replace("https://", "")),
+        ]
+        available = [c for c in channels if c[1]]
+        missing = [c[0] for c in channels if not c[1]]
+        items = "".join(
+            f'<li><span class="contact-label">{escape(label)}</span>'
+            f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{escape(text)}</a></li>'
+            for label, url, text in available
         )
+        items += f'<li><span class="contact-label">Location</span><span>{escape(PROFILE["location"])}</span></li>'
+        html(f'<ul class="contact-list">{items}</ul>')
+        if missing:
+            html(f'<p class="contact-missing">Not added yet: {escape(", ".join(missing))}.</p>')
+
+    with col_cv:
+        html('<h3 class="work-title" style="font-size:1.25rem !important;">Curriculum Vitae</h3>')
+        cv_path = Path(__file__).parent / "assets" / "CV.pdf"
+        if cv_path.exists():
+            st.download_button("Download CV (PDF)", data=cv_path.read_bytes(), file_name=cv_path.name, mime="application/pdf", type="primary")
+        else:
+            empty_state(
+                "cv",
+                "CV not uploaded yet",
+                "Place your PDF at assets/CV.pdf to enable the download button here. Meanwhile, explore project repositories on GitHub.",
+                link=("View GitHub Profile", PROFILE["github"]) if PROFILE["github"] else None,
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -1047,18 +1101,3 @@ html(
     </footer>
     """
 )
-
-# Smooth scroll otomatis ke #work saat kartu kategori di-klik
-target = st.session_state.pop("scroll_target", "")
-if target:
-    components.html(
-        f"""
-        <script>
-        try {{
-            const el = window.parent.document.getElementById("{target}");
-            if (el) el.scrollIntoView({{ behavior: "smooth", block: "start" }});
-        }} catch (e) {{}}
-        </script>
-        """,
-        height=0,
-    )
