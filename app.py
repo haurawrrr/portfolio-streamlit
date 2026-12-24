@@ -390,9 +390,25 @@ h1.hero-name {
 }
 [class*="st-key-cat_card_"] .stButton > button p { font-size: 0.84rem; }
 
-/* Pemisah gelombang halus A-SPACE */
-.wave-divider { margin: clamp(2.5rem, 5vw, 4.25rem) 0; }
-.wave-divider svg { display: block; width: 100%; height: 48px; }
+/* Pemisah gelombang halus A-SPACE yang mengalir mulus */
+.wave-divider {
+    margin: clamp(2.5rem, 5vw, 4.25rem) 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+.wave-divider svg { display: block; width: 100%; height: 54px; overflow: visible; }
+@keyframes waveLeft {
+    from { transform: translateX(0); }
+    to { transform: translateX(-1200px); }
+}
+@keyframes waveRight {
+    from { transform: translateX(-1200px); }
+    to { transform: translateX(0); }
+}
+.wave-track-1 { animation: waveLeft 11s linear infinite; will-change: transform; }
+.wave-track-2 { animation: waveRight 16s linear infinite; will-change: transform; }
+.wave-track-3 { animation: waveLeft 21s linear infinite; will-change: transform; }
 .trail-connector { width: 0; height: 32px; margin: 0.35rem auto; border-left: 2px dotted rgba(123, 176, 242, 0.35); }
 
 /* Judul halaman & seksi */
@@ -607,9 +623,16 @@ def wave_divider() -> None:
     html(
         """
         <div class="wave-divider" aria-hidden="true">
-        <svg viewBox="0 0 1200 48" preserveAspectRatio="none" focusable="false">
-        <path d="M0 30 C 220 4, 420 46, 650 22 C 880 -2, 1040 42, 1200 18" fill="none" stroke="#7BB0F2" stroke-opacity="0.34" stroke-width="1.6"/>
-        <path d="M0 24 C 240 44, 460 6, 700 28 C 920 46, 1080 10, 1200 28" fill="none" stroke="#5489CE" stroke-opacity="0.22" stroke-width="1.2"/>
+        <svg viewBox="0 0 1200 54" preserveAspectRatio="none" focusable="false">
+            <g class="wave-track-1">
+                <path d="M0 27 Q 300 4, 600 27 T 1200 27 T 1800 27 T 2400 27" fill="none" stroke="#7BB0F2" stroke-opacity="0.48" stroke-width="1.8"/>
+            </g>
+            <g class="wave-track-2">
+                <path d="M0 28 Q 300 50, 600 28 T 1200 28 T 1800 28 T 2400 28" fill="none" stroke="#5489CE" stroke-opacity="0.34" stroke-width="1.4"/>
+            </g>
+            <g class="wave-track-3">
+                <path d="M0 26 Q 150 12, 300 26 T 600 26 T 900 26 T 1200 26 T 1500 26 T 1800 26 T 2100 26 T 2400 26" fill="none" stroke="#A8CCF7" stroke-opacity="0.22" stroke-width="1.1"/>
+            </g>
         </svg>
         </div>
         """
