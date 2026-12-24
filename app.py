@@ -163,27 +163,28 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     align-items: center;
     gap: 0.35rem;
 }
-/* Sembunyikan lingkaran radio di semua versi Streamlit */
-.st-key-nav [data-testid="stRadio"] input[type="radio"] {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
+/* Sembunyikan lingkaran radio di semua versi Streamlit (baik .st-key-nav di elemen maupun di wrapper) */
+.st-key-nav input[type="radio"] {
+    position: absolute !important;
+    opacity: 0 !important;
+    width: 1px !important;
+    height: 1px !important;
+    pointer-events: none !important;
 }
-.st-key-nav [data-testid="stRadio"] label > div:first-child,
-.st-key-nav [data-testid="stRadio"] label > span:first-child,
+.st-key-nav label > div:first-child,
+.st-key-nav label > span:first-child,
 .st-key-nav label[data-baseweb="radio"] > div:first-child,
-.st-key-nav [data-testid="stRadio"] label svg,
-.st-key-nav [data-testid="stRadio"] label > div:not(:has(p)) {
+.st-key-nav label svg,
+.st-key-nav label > div:not(:has(p)) {
     display: none !important;
     width: 0 !important;
+    height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
 }
-.st-key-nav [data-testid="stRadio"] label {
+.st-key-nav label {
     margin: 0 !important;
-    padding: 0.45rem 0.8rem !important;
+    padding: 0.45rem 0.85rem !important;
     min-height: 44px;
     display: inline-flex !important;
     align-items: center;
@@ -192,21 +193,21 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     border-radius: 0 !important;
     cursor: pointer;
 }
-.st-key-nav [data-testid="stRadio"] label p {
-    font-size: 0.94rem;
-    font-weight: 500;
-    color: #5A5E66;
-    margin: 0;
+.st-key-nav label p {
+    font-size: 0.94rem !important;
+    font-weight: 500 !important;
+    color: #5A5E66 !important;
+    margin: 0 !important;
     transition: color 180ms ease-out;
 }
-.st-key-nav [data-testid="stRadio"] label:hover p {
+.st-key-nav label:hover p {
     color: var(--navy) !important;
 }
-.st-key-nav [data-testid="stRadio"] label:has(input:checked) {
+.st-key-nav label:has(input:checked) {
     background: transparent !important;
     box-shadow: none !important;
 }
-.st-key-nav [data-testid="stRadio"] label:has(input:checked) p {
+.st-key-nav label:has(input:checked) p {
     font-weight: 700 !important;
     color: var(--navy) !important;
     text-decoration: underline;
@@ -214,7 +215,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [role="tab"]:focus
     text-decoration-thickness: 2.5px;
     text-underline-offset: 7px;
 }
-.st-key-nav [data-testid="stRadio"] label:has(input:focus-visible) {
+.st-key-nav label:has(input:focus-visible) {
     outline: 2px solid var(--navy);
     outline-offset: 2px;
     border-radius: 8px !important;
